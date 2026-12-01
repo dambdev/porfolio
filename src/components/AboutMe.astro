@@ -1,38 +1,48 @@
 ---
 import profileImage from '../assets/images/dambdev.webp'
-const personalImageAlt = 'Logo de dambdev'
+import Skills from './Skills.astro'
+import { t } from '../i18n/ui.js'
+
+const { about } = t(Astro.currentLocale)
+const personalImageAlt = about.imageAlt
 ---
 
-<article
-  class='group flex flex-col lg:flex-row items-center gap-y-12 lg:gap-y-0 lg:gap-x-20 text-gray-700 dark:text-gray-300'
->
+<article class='grid items-center gap-14 lg:grid-cols-[1.4fr_1fr] lg:gap-20'>
   <div
-    class='[&>p:not(:last-child)]:mb-4 [&>p>strong]:text-blue-500 dark:[&>p>strong]:text-yellow-500 order-2 lg:order-1'
+    data-reveal
+    class='order-2 space-y-4 text-lg text-muted lg:order-1 [&_strong]:font-semibold [&_strong]:text-accent'
   >
-    <p>
-      Cuento con <strong>más de 1 año de experiencia</strong> creando aplicaciones web modernas.
-    </p>
-    <p>
-      Fuera del código, disfruto explorando nuevas tecnologías, compartiendo conocimientos y
-      contribuyendo a proyectos de código abierto.
-    </p>
-    <p>
-      Mi especialidad es el desarrollo con <strong>React y Astro</strong> en frontend, combinado con
-      <strong>Node.js y bases de datos SQL</strong> en backend.
-    </p>
-    <p>
-      Busco constantemente proyectos desafiantes que me permitan seguir creciendo profesionalmente y
-      aplicar soluciones innovadoras.
-    </p>
-    <p>
-      Me apasiona la <strong>optimización del rendimiento web</strong> y la creación de interfaces intuitivas
-      que combinen estética y funcionalidad.
-    </p>
+    {about.paragraphs.map(paragraph => <p set:html={paragraph} />)}
   </div>
-  <img
-    class='size-64 object-cover rounded-xl shadow-md shadow-black/50 order-1 lg:order-2 lg:mb-0 lg:group-hover:contrast-125 transition-all'
-    src={profileImage.src}
-    loading='lazy'
-    alt={personalImageAlt}
-  />
+
+  <div data-reveal='scale' class='order-1 justify-self-center lg:order-2'>
+    <div class='relative size-64 sm:size-72'>
+      <div
+        aria-hidden='true'
+        class='absolute -inset-8 rounded-[3rem] bg-gradient-to-tr from-accent via-accent-2 to-accent-3 opacity-40 blur-3xl'
+      >
+      </div>
+      <div data-tilt='14' class='relative size-full overflow-hidden rounded-3xl p-[3px] shadow-2xl'>
+        <div
+          aria-hidden='true'
+          class='absolute inset-[-50%] animate-[spin_6s_linear_infinite] bg-[conic-gradient(from_0deg,var(--accent),var(--accent-2),var(--accent-3),transparent_70%,var(--accent))]'
+        >
+        </div>
+        <img
+          class='relative size-full rounded-[calc(1.5rem-3px)] object-cover'
+          src={profileImage.src}
+          width={profileImage.width}
+          height={profileImage.height}
+          loading='lazy'
+          decoding='async'
+          alt={personalImageAlt}
+        />
+        <span class='tilt-glare'></span>
+      </div>
+    </div>
+  </div>
 </article>
+
+<div class='mt-24'>
+  <Skills />
+</div>

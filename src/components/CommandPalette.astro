@@ -1,0 +1,230 @@
+---
+// Paleta de comandos (⌘K / Ctrl K o el botón de la barra): ir a una sección, copiar el email,
+// descargar el CV, cambiar tema o idioma… La lógica está en src/scripts/command-palette.js.
+import BriefcaseIcon from '../icons/Briefcase.astro'
+import CVIcon from '../icons/CV.astro'
+import CodeIcon from '../icons/Code.astro'
+import ConfettiIcon from '../icons/Confetti.astro'
+import CopyIcon from '../icons/Copy.astro'
+import GitHubIcon from '../icons/GitHub.astro'
+import HomeIcon from '../icons/Home.astro'
+import LanguageIcon from '../icons/Language.astro'
+import LinkedInIcon from '../icons/LinkedIn.astro'
+import MailIcon from '../icons/Mail.astro'
+import MoonIcon from '../icons/Moon.astro'
+import ProfileCheckIcon from '../icons/ProfileCheck.astro'
+import SearchIcon from '../icons/Search.astro'
+import SunIcon from '../icons/Sun.astro'
+import { SECTIONS } from '../constants/navigation.js'
+import { LANGS, getLang, homePath, t } from '../i18n/ui.js'
+
+const lang = getLang(Astro.currentLocale)
+const { nav, palette, hero } = t(lang)
+const otherLang = LANGS.find(other => other !== lang) ?? lang
+
+// Palabras extra para buscar (en los dos idiomas: hay quien escribe en inglés en la versión en español)
+const SECTION_SEARCH = {
+  inicio: { icon: HomeIcon, keywords: 'inicio home portada hero' },
+  experiencia: { icon: BriefcaseIcon, keywords: 'experiencia experience trabajo work empleo job' },
+  proyectos: { icon: CodeIcon, keywords: 'proyectos projects portfolio webs apps' },
+  'sobre-mi': { icon: ProfileCheckIcon, keywords: 'sobre mi about me bio habilidades skills' },
+  contacto: { icon: MailIcon, keywords: 'contacto contact email correo' }
+}
+
+const groups = [
+  {
+    id: 'go',
+    label: palette.groups.go,
+    items: SECTIONS.map((id, index) => ({
+      id: `go-${id}`,
+      action: 'go',
+      data: { target: id, href: homePath(lang, `#${id}`) },
+      label: nav.items[id],
+      icon: SECTION_SEARCH[id].icon,
+      keywords: SECTION_SEARCH[id].keywords,
+      hint: `0${index + 1}`
+    }))
+  },
+  {
+    id: 'actions',
+    label: palette.groups.actions,
+    items: [
+      {
+        id: 'message',
+        action: 'message',
+        data: { href: homePath(lang, '#contacto') },
+        label: palette.message,
+        icon: MailIcon,
+        keywords: 'mensaje message escribir write formulario form contactar contact hablar talk'
+      },
+      {
+        id: 'copy-email',
+        action: 'copy',
+        data: { value: 'dambdev@icloud.com' },
+        label: palette.copyEmail,
+        icon: CopyIcon,
+        keywords: 'copiar copy email correo mail dambdev@icloud.com',
+        hint: 'dambdev@icloud.com'
+      },
+      {
+        id: 'cv',
+        action: 'download',
+        data: { href: `/${hero.cvFile}`, file: hero.cvFile },
+        label: hero.cv,
+        icon: CVIcon,
+        keywords: 'cv curriculum currículum resume descargar download pdf',
+        hint: 'PDF'
+      },
+      {
+        id: 'theme',
+        action: 'theme',
+        label: null,
+        icon: null,
+        keywords: 'tema theme modo mode oscuro dark claro light color'
+      },
+      {
+        id: 'lang',
+        action: 'lang',
+        label: nav.switchLabel,
+        icon: LanguageIcon,
+        keywords: 'idioma language english inglés español spanish traducir translate',
+        hint: otherLang.toUpperCase()
+      }
+    ]
+  },
+  {
+    id: 'links',
+    label: palette.groups.links,
+    items: [
+      {
+        id: 'linkedin',
+        action: 'open',
+        data: { href: 'https://linkedin.com/in/dambdev' },
+        label: 'LinkedIn',
+        icon: LinkedInIcon,
+        keywords: 'linkedin perfil profile red social',
+        hint: '↗'
+      },
+      {
+        id: 'github',
+        action: 'open',
+        data: { href: 'https://github.com/dambdev' },
+        label: 'GitHub',
+        icon: GitHubIcon,
+        keywords: 'github codigo código code repositorios repos',
+        hint: '↗'
+      },
+      // Escondido: solo sale si lo buscas
+      {
+        id: 'confetti',
+        action: 'confetti',
+        secret: true,
+        label: palette.confetti,
+        icon: ConfettiIcon,
+        keywords: 'confeti confetti fiesta party celebrar celebrate',
+        hint: '🎉'
+      }
+    ]
+  }
+]
+---
+
+<dialog
+  id='command-palette'
+  class='palette'
+  aria-label={palette.title}
+  data-msg-copied={palette.copied}
+  data-msg-copy-error={palette.copyError}
+>
+  <div class='palette-panel'>
+    <div class='palette-search'>
+      <SearchIcon class='size-5 shrink-0 text-muted' aria-hidden='true' />
+      <input
+        id='palette-input'
+        type='text'
+        role='combobox'
+        aria-expanded='true'
+        aria-controls='palette-list'
+        aria-autocomplete='list'
+        aria-label={palette.placeholder}
+        placeholder={palette.placeholder}
+        autocomplete='off'
+        autocapitalize='off'
+        spellcheck='false'
+        enterkeyhint='go'
+      />
+      <kbd class='kbd'>esc</kbd>
+    </div>
+
+    <div id='palette-list' role='listbox' aria-label={palette.title} class='palette-list'>
+      {
+        groups.map(group => (
+          <div role='group' aria-labelledby={`palette-group-${group.id}`} class='palette-group'>
+            <div id={`palette-group-${group.id}`} role='none' class='palette-group-label'>
+              {group.label}
+            </div>
+            {group.items.map(item => (
+              <div
+                id={`palette-${item.id}`}
+                role='option'
+                aria-selected='false'
+                class='palette-item'
+                data-action={item.action}
+                data-keywords={item.keywords}
+                data-secret={item.secret ? '' : undefined}
+                hidden={item.secret}
+                data-target={item.data?.target}
+                data-href={item.data?.href}
+                data-file={item.data?.file}
+                data-value={item.data?.value}
+              >
+                <span class='palette-icon' aria-hidden='true'>
+                  {item.action === 'theme' ? (
+                    <>
+                      <MoonIcon class='size-[18px] dark:hidden' />
+                      <SunIcon class='hidden size-[18px] dark:block' />
+                    </>
+                  ) : (
+                    item.icon && <item.icon class='size-[18px]' />
+                  )}
+                </span>
+                <span class='palette-label'>
+                  {item.action === 'theme' ? (
+                    <>
+                      <span class='dark:hidden'>{palette.themeDark}</span>
+                      <span class='hidden dark:inline'>{palette.themeLight}</span>
+                    </>
+                  ) : (
+                    item.label
+                  )}
+                </span>
+                {item.hint && (
+                  <span class='palette-hint' aria-hidden='true'>
+                    {item.hint}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+
+    <p class='palette-empty' hidden>{palette.empty}</p>
+
+    <div class='palette-footer' aria-hidden='true'>
+      <span><kbd class='kbd'>↑</kbd><kbd class='kbd'>↓</kbd> {palette.keys.move}</span>
+      <span><kbd class='kbd'>↵</kbd> {palette.keys.run}</span>
+      <span><kbd class='kbd'>esc</kbd> {palette.keys.close}</span>
+      <span class='ml-auto hidden font-mono sm:inline'>
+        <span class='mac-only'>⌘</span><span class='not-mac'>Ctrl</span> K
+      </span>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { initCommandPalette } from '../scripts/command-palette.js'
+
+  initCommandPalette()
+</script>

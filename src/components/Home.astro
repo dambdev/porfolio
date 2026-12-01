@@ -1,0 +1,58 @@
+---
+// Portada completa. La usan src/pages/index.astro (español) y src/pages/en/index.astro (inglés);
+// cada componente lee el idioma de Astro.currentLocale.
+import AboutMe from './AboutMe.astro'
+import Contact from './Contact.astro'
+import Experience from './Experience.astro'
+import Hero from './Hero.astro'
+import Projects from './Projects.astro'
+import SectionContainer from './SectionContainer.astro'
+import TitleSection from './TitleSection.astro'
+import BriefcaseIcon from '../icons/Briefcase.astro'
+import CodeIcon from '../icons/Code.astro'
+import MailIcon from '../icons/Mail.astro'
+import ProfileCheckIcon from '../icons/ProfileCheck.astro'
+import Layout from '../layouts/Layout.astro'
+import { t } from '../i18n/ui.js'
+
+const { sections } = t(Astro.currentLocale)
+---
+
+<Layout>
+  <main id='contenido' tabindex='-1' class='mx-4 flex-grow space-y-32 outline-none lg:space-y-44'>
+    <SectionContainer
+      id='inicio'
+      class='flex flex-col justify-center pt-28 lg:min-h-svh lg:pt-24 lg:pb-16'
+    >
+      <Hero />
+    </SectionContainer>
+    <SectionContainer id='experiencia'>
+      <TitleSection>
+        <BriefcaseIcon slot='icon' class='size-6' aria-hidden='true' />
+        {sections.experience}
+      </TitleSection>
+      <Experience />
+    </SectionContainer>
+    <SectionContainer id='proyectos'>
+      <TitleSection>
+        <CodeIcon slot='icon' class='size-6' aria-hidden='true' />
+        {sections.projects}
+      </TitleSection>
+      <Projects />
+    </SectionContainer>
+    <SectionContainer id='sobre-mi'>
+      <TitleSection>
+        <ProfileCheckIcon slot='icon' class='size-6' aria-hidden='true' />
+        {sections.about}
+      </TitleSection>
+      <AboutMe />
+    </SectionContainer>
+    <SectionContainer id='contacto'>
+      <TitleSection>
+        <MailIcon slot='icon' class='size-6' aria-hidden='true' />
+        {sections.contact}
+      </TitleSection>
+      <Contact />
+    </SectionContainer>
+  </main>
+</Layout>

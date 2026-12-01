@@ -1,0 +1,138 @@
+---
+// Página 404 bilingüe: nginx sirve este mismo fichero para cualquier ruta que no exista
+// (error_page 404 /404.html), así que no puede depender del idioma de la URL.
+import SocialPill from '../components/SocialPill.astro'
+import ArrowUpRightIcon from '../icons/ArrowUpRight.astro'
+import Layout from '../layouts/Layout.astro'
+---
+
+<Layout title='404 · Página no encontrada | dambdev' noindex>
+  <main
+    id='contenido'
+    tabindex='-1'
+    class='relative mx-4 flex flex-grow items-center justify-center pt-28 pb-12 outline-none'
+  >
+    <div aria-hidden='true' class='pointer-events-none absolute inset-0 -z-10'>
+      <div class='hero-grid absolute inset-0'></div>
+    </div>
+
+    <div class='mx-auto max-w-2xl text-center'>
+      <p class='hero-in' aria-hidden='true'>
+        <span
+          class='glitch text-gradient font-mono text-[clamp(7rem,28vw,13rem)] leading-none font-bold tracking-tighter'
+          data-text='404'
+        >
+          404
+        </span>
+      </p>
+
+      <h1 class='hero-in mt-6 text-3xl font-bold tracking-tight sm:text-4xl' style='--d: 200'>
+        Esta página no existe
+      </h1>
+      <p class='hero-in mt-2 text-lg text-muted' lang='en' style='--d: 300'>
+        This page doesn't exist
+      </p>
+
+      <div
+        class='hero-in glass mx-auto mt-10 max-w-md overflow-hidden rounded-2xl text-left font-mono text-[13px] leading-6 backdrop-blur-xl'
+        style='--d: 450'
+        aria-hidden='true'
+      >
+        <div class='flex items-center gap-2 border-b border-[var(--glass-border)] px-4 py-2.5'>
+          <span class='size-2.5 rounded-full bg-[#ff5f57]'></span>
+          <span class='size-2.5 rounded-full bg-[#febc2e]'></span>
+          <span class='size-2.5 rounded-full bg-[#28c840]'></span>
+          <span class='ml-2 text-xs text-muted'>router.ts</span>
+        </div>
+        <pre class='p-4 whitespace-pre-wrap'><span class='text-accent-2'>const</span> pagina = rutas.<span class='text-accent'>buscar</span>(url)
+<span class='text-muted italic'>// → undefined · 404</span></pre>
+      </div>
+
+      <nav
+        aria-label='Volver a la web'
+        class='hero-in mt-10 flex flex-wrap justify-center gap-3'
+        style='--d: 600'
+      >
+        <SocialPill href='/' variant='primary'>Volver al inicio</SocialPill>
+        <SocialPill href='/en/' lang='en' hreflang='en'>
+          English site
+          <ArrowUpRightIcon class='size-4' aria-hidden='true' />
+        </SocialPill>
+      </nav>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  /* Dos copias del 404 desplazadas que parpadean de vez en cuando (efecto "glitch") */
+  .glitch {
+    position: relative;
+    display: inline-block;
+  }
+
+  .glitch::before,
+  .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .glitch::before {
+    color: #22d3ee;
+    -webkit-text-fill-color: #22d3ee;
+    animation: glitch-a 4s steps(1) infinite;
+  }
+
+  .glitch::after {
+    color: #f472b6;
+    -webkit-text-fill-color: #f472b6;
+    animation: glitch-b 4s steps(1) infinite;
+  }
+
+  @keyframes glitch-a {
+    0%,
+    86%,
+    100% {
+      opacity: 0;
+      transform: none;
+      clip-path: inset(0);
+    }
+    88% {
+      opacity: 0.8;
+      transform: translate(-6px, 2px);
+      clip-path: inset(10% 0 55% 0);
+    }
+    91% {
+      opacity: 0.8;
+      transform: translate(5px, -3px);
+      clip-path: inset(60% 0 8% 0);
+    }
+    94% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes glitch-b {
+    0%,
+    87%,
+    100% {
+      opacity: 0;
+      transform: none;
+      clip-path: inset(0);
+    }
+    89% {
+      opacity: 0.7;
+      transform: translate(6px, -2px);
+      clip-path: inset(40% 0 30% 0);
+    }
+    92% {
+      opacity: 0.7;
+      transform: translate(-4px, 3px);
+      clip-path: inset(5% 0 75% 0);
+    }
+    95% {
+      opacity: 0;
+    }
+  }
+</style>

@@ -1,0 +1,237 @@
+// Textos de la interfaz en cada idioma. El contenido largo (experiencia, proyectos)
+// vive en src/constants con los dos idiomas juntos.
+
+export const LANGS = ['es', 'en']
+export const DEFAULT_LANG = 'es'
+
+export const UI = {
+  es: {
+    meta: {
+      title: 'David Mirás Bellón (dambdev) | Desarrollador Full Stack',
+      description:
+        'Desarrollador Full Stack especializado en React y Astro. Creo soluciones web modernas, rápidas y personalizadas. Explora mi portfolio de proyectos.',
+      keywords:
+        'desarrollo web, full stack, frontend, backend, HTML, CSS, Tailwind, JavaScript, TypeScript, MySQL, SQLite, Node.js, React, Next.js, Astro, portfolio, David Mirás Bellón, dambdev, proyectos web, aplicaciones web, Coruña',
+      ogLocale: 'es_ES',
+      ogImage: '/social/og-v2.jpg',
+      ogAlt: 'David Mirás Bellón (dambdev), desarrollador web full stack',
+      jobTitle: 'Desarrollador Web Full Stack'
+    },
+    nav: {
+      main: 'Navegación principal',
+      skip: 'Saltar al contenido',
+      mobile: 'Navegación móvil',
+      menu: 'Abrir o cerrar el menú de navegación',
+      theme: 'Cambiar tema entre claro y oscuro',
+      dark: 'Modo oscuro',
+      light: 'Modo claro',
+      switchLabel: 'Read this page in English',
+      palette: 'Abrir la paleta de comandos',
+      items: {
+        inicio: 'Inicio',
+        experiencia: 'Experiencia',
+        proyectos: 'Proyectos',
+        'sobre-mi': 'Sobre mí',
+        contacto: 'Contacto'
+      }
+    },
+    palette: {
+      title: 'Paleta de comandos',
+      placeholder: 'Busca una sección o una acción…',
+      empty: 'Nada coincide con tu búsqueda',
+      groups: { go: 'Ir a', actions: 'Acciones', links: 'Enlaces' },
+      message: 'Escribirme un mensaje',
+      copyEmail: 'Copiar mi email',
+      copied: 'Email copiado: dambdev@icloud.com',
+      copyError: 'No se ha podido copiar. Mi email es dambdev@icloud.com',
+      themeDark: 'Cambiar a tema oscuro',
+      themeLight: 'Cambiar a tema claro',
+      confetti: 'Lanzar confeti',
+      keys: { move: 'moverte', run: 'elegir', close: 'cerrar' }
+    },
+    hero: {
+      badge: 'Abierto a nuevas oportunidades',
+      role: 'Desarrollador Web Full Stack',
+      intro: 'de Coruña. Especializado en el desarrollo de aplicaciones web únicas e innovadoras con',
+      links: 'Enlaces principales',
+      contact: 'Contáctame',
+      cv: 'Descargar CV',
+      cvFile: 'CV-David-Miras-Bellon.pdf',
+      status: 'Compilado sin errores · listo para producción',
+      scroll: 'Desliza',
+      scrollLabel: 'Desliza hasta la sección de experiencia'
+    },
+    sections: {
+      experience: 'Experiencia técnica',
+      projects: 'Proyectos destacados',
+      about: 'Sobre mí y habilidades',
+      contact: 'Contáctame'
+    },
+    projects: {
+      kicker: 'Proyecto',
+      view: 'Ver proyecto',
+      code: 'Código',
+      tech: 'Tecnologías utilizadas',
+      alt: title => `Imagen del proyecto ${title}`,
+      private: 'Herramienta interna · acceso privado',
+      managementArt: {
+        title: 'gestión del taller',
+        orders: 'Órdenes de trabajo',
+        label:
+          'Ilustración de los módulos de la app: tablero de órdenes de trabajo, facturas VeriFactu, recordatorios por WhatsApp, lectura de facturas con OCR y acceso con passkeys'
+      }
+    },
+    about: {
+      paragraphs: [
+        'Soy desarrollador Full Stack con <strong>más de 2 años de experiencia</strong> creando aplicaciones web, desde la primera idea hasta el servidor en producción.',
+        'Hoy trabajo en <strong>Talleres Primocar</strong>, donde desarrollo la app con la que el taller lleva su día a día (órdenes de trabajo, facturación con VeriFactu, OCR, WhatsApp, passkeys) y también su web pública.',
+        'Mi especialidad es <strong>React, Next.js y Astro</strong> en el frontend y <strong>Node.js con bases de datos SQL</strong> en el backend.',
+        'También despliego y mantengo lo que construyo: servidores con Nginx, seguridad y, sobre todo, <strong>rendimiento web</strong>, que es lo que más disfruto optimizando.',
+        'Fuera del trabajo sigo explorando nuevas tecnologías, compartiendo lo que aprendo y publicando proyectos en GitHub.'
+      ],
+      imageAlt: 'Logo de dambdev',
+      skills: 'Tecnologías con las que trabajo',
+      skillsRow: n => `Habilidades: fila ${n}`
+    },
+    contact: {
+      name: 'Nombre',
+      email: 'Email',
+      message: 'Mensaje',
+      send: 'Enviar mensaje',
+      reset: 'Limpiar',
+      title: '¿Hablamos?',
+      text: 'Cuéntame tu idea o proyecto y te responderé lo antes posible.',
+      phone: 'Teléfono',
+      toasts: 'Avisos',
+      loading: 'Enviando tu mensaje...',
+      success: '¡Mensaje enviado con éxito!',
+      error: 'Error al enviar el formulario:'
+    },
+    footer: {
+      made: 'Hecho con Astro',
+      top: 'Arriba',
+      topLabel: 'Volver arriba'
+    }
+  },
+
+  en: {
+    meta: {
+      title: 'David Mirás Bellón (dambdev) | Full Stack Developer',
+      description:
+        'Full Stack Developer specialized in React and Astro. I build modern, fast and tailor-made web solutions. Explore my project portfolio.',
+      keywords:
+        'web development, full stack, frontend, backend, HTML, CSS, Tailwind, JavaScript, TypeScript, MySQL, SQLite, Node.js, React, Next.js, Astro, portfolio, David Mirás Bellón, dambdev, web projects, web applications, A Coruña, Spain',
+      ogLocale: 'en_US',
+      ogImage: '/social/og-en-v2.jpg',
+      ogAlt: 'David Mirás Bellón (dambdev), full stack web developer',
+      jobTitle: 'Full Stack Web Developer'
+    },
+    nav: {
+      main: 'Main navigation',
+      skip: 'Skip to content',
+      mobile: 'Mobile navigation',
+      menu: 'Open or close the navigation menu',
+      theme: 'Toggle between light and dark theme',
+      dark: 'Dark mode',
+      light: 'Light mode',
+      switchLabel: 'Ver esta página en español',
+      palette: 'Open the command palette',
+      items: {
+        inicio: 'Home',
+        experiencia: 'Experience',
+        proyectos: 'Projects',
+        'sobre-mi': 'About',
+        contacto: 'Contact'
+      }
+    },
+    palette: {
+      title: 'Command palette',
+      placeholder: 'Search for a section or an action…',
+      empty: 'Nothing matches your search',
+      groups: { go: 'Go to', actions: 'Actions', links: 'Links' },
+      message: 'Send me a message',
+      copyEmail: 'Copy my email',
+      copied: 'Email copied: dambdev@icloud.com',
+      copyError: "Couldn't copy it. My email is dambdev@icloud.com",
+      themeDark: 'Switch to dark theme',
+      themeLight: 'Switch to light theme',
+      confetti: 'Throw confetti',
+      keys: { move: 'move', run: 'select', close: 'close' }
+    },
+    hero: {
+      badge: 'Open to new opportunities',
+      role: 'Full Stack Web Developer',
+      intro: 'from A Coruña, Spain. Specialized in building unique and innovative web applications with',
+      links: 'Main links',
+      contact: 'Contact me',
+      cv: 'Download CV',
+      cvFile: 'CV-David-Miras-Bellon-EN.pdf',
+      status: 'Compiled successfully · ready for production',
+      scroll: 'Scroll',
+      scrollLabel: 'Scroll to the experience section'
+    },
+    sections: {
+      experience: 'Technical experience',
+      projects: 'Featured projects',
+      about: 'About me & skills',
+      contact: 'Get in touch'
+    },
+    projects: {
+      kicker: 'Project',
+      view: 'View project',
+      code: 'Code',
+      tech: 'Technologies used',
+      alt: title => `Screenshot of the ${title} project`,
+      private: 'Internal tool · private access',
+      managementArt: {
+        title: 'workshop management',
+        orders: 'Work orders',
+        label:
+          "Illustration of the app's modules: work-order board, VeriFactu invoices, WhatsApp reminders, OCR invoice reading and passkey sign-in"
+      }
+    },
+    about: {
+      paragraphs: [
+        "I'm a Full Stack developer with <strong>over 2 years of experience</strong> building web applications, from the first idea to the production server.",
+        'I currently work at <strong>Talleres Primocar</strong>, where I build the app the workshop runs its day-to-day on (work orders, VeriFactu invoicing, OCR, WhatsApp, passkeys) as well as its public website.',
+        'My specialty is <strong>React, Next.js and Astro</strong> on the frontend and <strong>Node.js with SQL databases</strong> on the backend.',
+        'I also deploy and maintain what I build: Nginx servers, security and, above all, <strong>web performance</strong>, which is what I enjoy optimizing most.',
+        'Outside of work I keep exploring new technologies, sharing what I learn and publishing projects on GitHub.'
+      ],
+      imageAlt: 'dambdev logo',
+      skills: 'Technologies I work with',
+      skillsRow: n => `Skills: row ${n}`
+    },
+    contact: {
+      name: 'Name',
+      email: 'Email',
+      message: 'Message',
+      send: 'Send message',
+      reset: 'Clear',
+      title: "Let's talk",
+      text: "Tell me about your idea or project and I'll get back to you as soon as possible.",
+      phone: 'Phone',
+      toasts: 'Notifications',
+      loading: 'Sending your message...',
+      success: 'Message sent successfully!',
+      error: "Couldn't send the message:"
+    },
+    footer: {
+      made: 'Built with Astro',
+      top: 'Top',
+      topLabel: 'Back to top'
+    }
+  }
+}
+
+export const getLang = locale => (LANGS.includes(locale) ? locale : DEFAULT_LANG)
+
+export const t = locale => UI[getLang(locale)]
+
+// Ruta de la portada en cada idioma ('/' o '/en/') con el ancla que se pase
+export const homePath = (locale, hash = '') =>
+  `${getLang(locale) === DEFAULT_LANG ? '/' : `/${getLang(locale)}/`}${hash}`
+
+// Para campos que pueden ser texto o { es, en }
+export const pick = (value, locale) =>
+  value && typeof value === 'object' ? (value[getLang(locale)] ?? value[DEFAULT_LANG]) : value

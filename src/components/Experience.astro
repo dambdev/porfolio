@@ -1,27 +1,52 @@
 ---
 import { EXPERIENCE } from '../constants/experience.js'
+import { pick } from '../i18n/ui.js'
+
+const lang = Astro.currentLocale
 ---
 
-<ol>
+<!-- La línea de color crece con el scroll y enciende cada punto (src/scripts/timeline.js) -->
+<div class='relative' data-timeline>
+  <span
+    aria-hidden='true'
+    class='absolute top-2 bottom-0 left-[7px] w-0.5 rounded-full bg-black/10 dark:bg-white/10'
+  ></span>
+  <span
+    aria-hidden='true'
+    class='timeline-progress absolute top-2 bottom-0 left-[7px] w-0.5 rounded-full bg-gradient-to-b from-accent via-accent-2 to-accent-3 shadow-[0_0_14px_var(--accent)]'
+  ></span>
+
+  <ol>
   {
-    EXPERIENCE.map(experience => (
-      <li>
-        <article class="relative ml-12 pb-16 grid before:absolute before:left-[-33px] before:block before:h-full before:border-l-2 before:border-black/20 dark:before:border-white/15 before:content-[''] lg:grid-cols-5 gap-x-4">
-          <header class='pb-8 lg:pb-0 lg:col-span-2'>
-            <span class='text-blue-500 dark:text-yellow-300 -left-[42px] -top-[14px] absolute rounded-full text-5xl'>
-              &bull;
-            </span>
-            <h3 class='text-xl font-bold text-blue-500 dark:text-yellow-300'>{experience.title}</h3>
-            <p class='font-semibold text-xl text-gray-600 dark:text-white'>{experience.company}</p>
-            <time class='text-sm text-gray-600/80 dark:text-white/80'>{experience.date}</time>
+    EXPERIENCE.map((experience, index) => (
+      <li class='relative pb-16 pl-10 last:pb-0 sm:pl-14' data-timeline-item>
+        <span
+          aria-hidden='true'
+          class='timeline-dot absolute top-1.5 left-0 size-4 rounded-full border-2 border-black/20 bg-[#ffe] dark:border-white/25 dark:bg-[#003]'
+        />
+        <article
+          data-reveal='left'
+          style={`--reveal-delay: ${index * 60}ms`}
+          class='grid gap-x-10 lg:grid-cols-5'
+        >
+          <header class='pb-6 lg:col-span-2 lg:pb-0'>
+            <time class='glass inline-flex rounded-full px-3 py-1 font-mono text-xs text-muted'>
+              {pick(experience.date, lang)}
+            </time>
+            <h3 class='mt-4 text-xl font-bold tracking-tight text-accent'>{pick(experience.title, lang)}</h3>
+            <p class='text-lg font-semibold'>{experience.company}</p>
           </header>
-          <section class='flex flex-col text-gray-600 dark:text-gray-300 lg:col-span-3 [&>p:not(:last-child)]:mb-4'>
-            {experience.description.split('\n').map(line => (
-              <p>{line}</p>
+          <section
+            data-spotlight
+            class='glass flex flex-col rounded-3xl p-6 text-muted transition-colors duration-500 hover:border-accent/40 lg:col-span-3 [&>p:not(:last-child)]:mb-4'
+          >
+            {pick(experience.description, lang).split('\n').map(line => (
+              <p>{line.trim()}</p>
             ))}
           </section>
         </article>
       </li>
     ))
   }
-</ol>
+  </ol>
+</div>

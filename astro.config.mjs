@@ -1,4 +1,3 @@
-import react from '@astrojs/react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
 
@@ -9,7 +8,12 @@ export default defineConfig({
 
   trailingSlash: 'always',
 
-  integrations: [react()],
+  // Español en la raíz (/) e inglés en /en/
+  i18n: {
+    locales: ['es', 'en'],
+    defaultLocale: 'es',
+    routing: { prefixDefaultLocale: false }
+  },
 
   vite: {
     plugins: [tailwindcss()]

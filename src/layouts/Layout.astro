@@ -1,61 +1,214 @@
 ---
-import FollowMouse from '../components/FollowMouse.astro'
+import '@fontsource-variable/geist'
+import '@fontsource-variable/geist-mono'
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
+import Background from '../components/Background.astro'
+import CommandPalette from '../components/CommandPalette.astro'
+import Cursor from '../components/Cursor.astro'
 import Footer from '../components/Footer.astro'
 import Header from '../components/Header.astro'
+import profileImage from '../assets/images/dambdev.webp'
 import { SITE } from '../constants/site.js'
+import { LANGS, DEFAULT_LANG, getLang, homePath, t } from '../i18n/ui.js'
+import '../styles/global.css'
+
+// noindex: para la 404, que no debe salir en buscadores ni tiene versión en otro idioma
+const { title, noindex = false } = Astro.props
+const lang = getLang(Astro.currentLocale)
+const { meta, nav } = t(lang)
+const pageTitle = title ?? meta.title
+const canonical = `${SITE.url}${homePath(lang)}`
+const ogImage = `${SITE.url}${meta.ogImage}`
+
+// Datos estructurados (schema.org) para que los buscadores entiendan quién eres
+const personId = `${SITE.url}/#person`
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': personId,
+      name: 'David Mirás Bellón',
+      alternateName: 'dambdev',
+      url: `${SITE.url}/`,
+      image: new URL(profileImage.src, SITE.url).href,
+      jobTitle: meta.jobTitle,
+      email: 'mailto:dambdev@icloud.com',
+      address: { '@type': 'PostalAddress', addressRegion: 'A Coruña', addressCountry: 'ES' },
+      worksFor: {
+        '@type': 'Organization',
+        name: 'Talleres Primocar S.L.',
+        url: 'https://talleresprimocar.es'
+      },
+      knowsAbout: ['React', 'Astro', 'Next.js', 'Node.js', 'TypeScript', 'MySQL', 'Tailwind CSS'],
+      sameAs: ['https://www.linkedin.com/in/dambdev', 'https://github.com/dambdev']
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${canonical}#website`,
+      url: canonical,
+      name: meta.title,
+      description: meta.description,
+      inLanguage: lang,
+      publisher: { '@id': personId }
+    },
+    // La portada es el perfil de una persona: Google lo entiende como ProfilePage
+    ...(noindex
+      ? []
+      : [
+          {
+            '@type': 'ProfilePage',
+            '@id': `${canonical}#profile`,
+            url: canonical,
+            name: meta.title,
+            inLanguage: lang,
+            isPartOf: { '@id': `${canonical}#website` },
+            mainEntity: { '@id': personId }
+          }
+        ])
+  ]
+}
 ---
 
 <!doctype html>
-<html lang='es' class='scroll-smooth focus:scroll-auto'>
+<html lang={lang} class='motion-safe:scroll-smooth'>
   <head>
     <meta charset='UTF-8' />
     <meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=5.0' />
-    <title>{SITE.title}</title>
+    <title>{pageTitle}</title>
     <meta name='author' content='David Mirás Bellón (dambdev)' />
-    <meta name='description' content={SITE.description} />
-    <meta name='keywords' content={SITE.keywords} />
+    <meta name='description' content={meta.description} />
+    <meta name='keywords' content={meta.keywords} />
+    {noindex && <meta name='robots' content='noindex' />}
 
     <meta property='og:type' content='website' />
-    <meta property='og:url' content={SITE.url} />
-    <meta property='og:title' content={SITE.title} />
-    <meta property='og:description' content={SITE.description} />
-    <meta property='og:image' content={`${SITE.url}/social/og.webp`} />
+    <meta property='og:url' content={canonical} />
+    <meta property='og:title' content={pageTitle} />
+    <meta property='og:description' content={meta.description} />
+    <meta property='og:locale' content={meta.ogLocale} />
+    {
+      LANGS.filter(other => other !== lang).map(other => (
+        <meta property='og:locale:alternate' content={t(other).meta.ogLocale} />
+      ))
+    }
+    <meta property='og:image' content={ogImage} />
+    <meta property='og:image:type' content='image/jpeg' />
     <meta property='og:image:width' content='1200' />
     <meta property='og:image:height' content='630' />
-    <meta property='og:image:alt' content='Logo de dambdev' />
+    <meta property='og:image:alt' content={meta.ogAlt} />
 
     <meta name='twitter:card' content='summary_large_image' />
     <meta property='twitter:domain' content={SITE.domain} />
-    <meta property='twitter:url' content={SITE.url} />
-    <meta name='twitter:title' content={SITE.title} />
-    <meta name='twitter:description' content={SITE.description} />
-    <meta name='twitter:image' content={`${SITE.url}/social/og.webp`} />
-    <meta name='twitter:image:alt' content='Logo de dambdev' />
+    <meta property='twitter:url' content={canonical} />
+    <meta name='twitter:title' content={pageTitle} />
+    <meta name='twitter:description' content={meta.description} />
+    <meta name='twitter:image' content={ogImage} />
+    <meta name='twitter:image:alt' content={meta.ogAlt} />
 
-    <link rel='canonical' href={SITE.url} />
+    {!noindex && <link rel='canonical' href={canonical} />}
+    {
+      !noindex &&
+        LANGS.map(other => (
+          <link rel='alternate' hreflang={other} href={`${SITE.url}${homePath(other)}`} />
+        ))
+    }
+    {
+      !noindex && (
+        <link rel='alternate' hreflang='x-default' href={`${SITE.url}${homePath(DEFAULT_LANG)}`} />
+      )
+    }
     <link rel='manifest' href='/manifest.json' />
     <link rel='apple-touch-icon' sizes='180x180' href='/favicons/apple-touch-icon-180x180.png' />
     <link rel='icon' type='image/png' sizes='192x192' href='/favicons/android-icon-192x192.png' />
     <link rel='icon' type='image/png' sizes='512x512' href='/favicons/android-icon-512x512.png' />
     <link rel='icon' type='image/png' sizes='32x32' href='/favicons/favicon-32x32.png' />
     <link rel='icon' type='image/png' sizes='16x16' href='/favicons/favicon-16x16.png' />
+    <link rel='preload' href={geistLatin} as='font' type='font/woff2' crossorigin />
 
     <meta name='msapplication-TileColor' content='#000033' />
     <meta name='msapplication-TileImage' content='/favicons/ms-icon-144x144.png' />
-    <meta name='theme-color' content='#ffe' />
+    <meta name='theme-color' content='#ebe5fb' />
     <meta name='color-scheme' content='light' />
     <meta name='generator' content={Astro.generator} />
+    <script type='application/ld+json' is:inline set:html={JSON.stringify(jsonLd)} />
+
+    <!--
+      Antes de pintar: aplica el tema guardado (sin parpadeo) y marca que hay JS para
+      que los elementos [data-reveal] empiecen ocultos. Si los scripts de efectos no
+      llegan a cargar (red, CSP…), se quita .js para que nada se quede invisible.
+    -->
+    <script is:inline>
+      ;(() => {
+        const root = document.documentElement
+        root.classList.add('js')
+
+        let stored = null
+        try {
+          stored = localStorage.getItem('theme')
+        } catch {}
+
+        if (stored !== 'light') {
+          root.classList.add('dark')
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#000033')
+          document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark')
+        }
+
+        // Llegas desde el otro idioma (src/scripts/lang-switch.js): sin animaciones de entrada
+        try {
+          const langSwitch = JSON.parse(sessionStorage.getItem('lang-switch') ?? 'null')
+          sessionStorage.removeItem('lang-switch')
+          if (langSwitch?.to === root.lang && Date.now() - langSwitch.time < 10000) {
+            root.classList.add('lang-switched', 'reveal-instant')
+            window.__langSwitch = langSwitch
+          }
+        } catch {}
+
+        // Atajo de la paleta de comandos: ⌘K en Mac, Ctrl K en el resto
+        const platform = navigator.userAgentData?.platform || navigator.platform || ''
+        if (/mac|iphone|ipad/i.test(platform)) root.classList.add('is-mac')
+
+        setTimeout(() => {
+          if (!root.dataset.fx) root.classList.remove('js')
+        }, 4000)
+      })()
+    </script>
   </head>
 
+  <!--
+    Safari 26 ya no usa theme-color: tiñe su barra con el background-color del <body> (que
+    queda tapado por el degradado). En oscuro es el azul del borde superior de la página; en
+    claro, un lavanda para que la barra tenga color en lugar de quedarse casi blanca.
+  -->
   <body
-    class='text-pretty text-black dark:text-white flex flex-col min-h-dvh w-full
-      lg:cursor-none lg:[&_a]:cursor-none lg:[&_button]:cursor-none lg:[&_input]:cursor-none lg:[&_textarea]:cursor-none lg:[&_label]:cursor-none
-      bg-[radial-gradient(125%_125%_at_50%_10%,#ffe_40%,#63e_100%)]
-      dark:bg-[radial-gradient(125%_125%_at_50%_10%,#003_40%,#63e_100%)]'
+    class='font-sans antialiased text-pretty text-ink flex flex-col min-h-dvh w-full
+      bg-[#ebe5fb] bg-[radial-gradient(125%_125%_at_50%_10%,#ffe_40%,#63e_100%)]
+      dark:bg-[#003] dark:bg-[radial-gradient(125%_125%_at_50%_10%,#003_40%,#63e_100%)]'
   >
-    <FollowMouse />
+    <!-- Solo aparece al tabular: lleva a quien usa teclado o lector de pantalla al contenido -->
+    <a href='#contenido' class='skip-link'>{nav.skip}</a>
+    <Background />
+    <Cursor />
     <Header />
     <slot />
     <Footer />
+    <CommandPalette />
+
+    <script>
+      import { greetInConsole } from '../scripts/console-greeting.js'
+      import { initCursor } from '../scripts/cursor.js'
+      import { initHeroTyping } from '../scripts/hero-typing.js'
+      import { initInteractions } from '../scripts/interactions.js'
+      import { initReveal } from '../scripts/reveal.js'
+      import { initScrollEffects } from '../scripts/timeline.js'
+
+      document.documentElement.dataset.fx = 'ready'
+
+      initReveal()
+      initScrollEffects()
+      initCursor()
+      initInteractions()
+      initHeroTyping()
+      greetInConsole()
+    </script>
   </body>
 </html>

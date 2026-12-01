@@ -1,11 +1,16 @@
-<div class='relative inline-flex overflow-hidden rounded-full p-[1px]'>
+<div class='relative inline-flex overflow-hidden rounded-full p-px'>
   <div
-    class='absolute inset-[-1000%] animate-spin bg-[conic-gradient(from_90deg_at_50%_50%,#51E4B8_0%,#21554E_50%,#51E4B8_100%)]'
+    class='absolute inset-[-1000%] animate-[spin_4s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#51E4B8_0%,#21554E_50%,#51E4B8_100%)]'
   >
   </div>
   <span
-    class='px-3 py-1 text-sm rounded-full bg-gray-100 dark:bg-gray-800 backdrop-blur-3xl transition-all'
+    class='relative inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-sm font-medium backdrop-blur-3xl dark:bg-[#0a0a2e]/90'
   >
+    <span class='relative flex size-2' aria-hidden='true'>
+      <span class='absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75'
+      ></span>
+      <span class='relative inline-flex size-2 rounded-full bg-emerald-500'></span>
+    </span>
     <slot />
   </span>
 </div>

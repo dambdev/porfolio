@@ -1,0 +1,478 @@
+---
+// Ilustración de la app de gestión de Talleres Primocar. La app es privada y tiene datos
+// reales de clientes, así que no se enseñan capturas: es un esquema animado de sus módulos,
+// sin ningún dato. Usa los colores del tema y se traduce con el idioma de la página.
+import { t } from '../i18n/ui.js'
+
+const { projects } = t(Astro.currentLocale)
+const art = projects.managementArt
+
+const { class: className } = Astro.props
+
+// Tablero de órdenes de trabajo: tres columnas (pendiente, en taller, lista) con tarjetas
+const COLUMNS = [
+  { x: 36, color: '#f59e0b', cards: 3 },
+  { x: 154, color: 'var(--accent)', cards: 2 },
+  { x: 272, color: '#22c55e', cards: 2 }
+]
+const CARD_Y = [138, 204, 270]
+
+// Cuadrícula de 5×5 que hace de código QR de la factura (patrón fijo, solo decorativo)
+const QR = ['11101', '10011', '01110', '11010', '10111']
+---
+
+<svg
+  viewBox='0 0 800 450'
+  role='img'
+  aria-label={art.label}
+  class:list={['management-art', className]}
+  xmlns='http://www.w3.org/2000/svg'
+>
+  <defs>
+    <linearGradient id='ma-gradient' x1='0' y1='0' x2='1' y2='1'>
+      <stop offset='0' style='stop-color: var(--accent)'></stop>
+      <stop offset='0.5' style='stop-color: var(--accent-2)'></stop>
+      <stop offset='1' style='stop-color: var(--accent-3)'></stop>
+    </linearGradient>
+    <linearGradient id='ma-scan' x1='0' y1='0' x2='0' y2='1'>
+      <stop offset='0' style='stop-color: var(--accent); stop-opacity: 0'></stop>
+      <stop offset='1' style='stop-color: var(--accent); stop-opacity: 0.35'></stop>
+    </linearGradient>
+    <pattern id='ma-dots' width='22' height='22' patternUnits='userSpaceOnUse'>
+      <circle cx='2' cy='2' r='1.2' class='ma-dot'></circle>
+    </pattern>
+    <clipPath id='ma-receipt'>
+      <rect x='466' y='270' width='60' height='92' rx='6'></rect>
+    </clipPath>
+  </defs>
+
+  <rect width='800' height='450' class='ma-bg'></rect>
+  <rect width='800' height='450' fill='url(#ma-dots)'></rect>
+
+  <!-- Barra superior de la ventana -->
+  <rect width='800' height='44' class='ma-panel'></rect>
+  <line x1='0' y1='44' x2='800' y2='44' class='ma-line'></line>
+  <circle cx='24' cy='22' r='5' fill='#ff5f57'></circle>
+  <circle cx='42' cy='22' r='5' fill='#febc2e'></circle>
+  <circle cx='60' cy='22' r='5' fill='#28c840'></circle>
+  <text x='84' y='27' class='ma-muted font-mono' font-size='14'>{art.title}</text>
+  <circle cx='768' cy='22' r='11' fill='url(#ma-gradient)'></circle>
+  <rect x='640' y='15' width='100' height='14' rx='7' class='ma-bar'></rect>
+
+  <!-- Órdenes de trabajo -->
+  <g>
+    <rect x='20' y='60' width='372' height='370' rx='16' class='ma-panel ma-line'></rect>
+    <text x='40' y='94' class='ma-ink' font-size='21' font-weight='600'>{art.orders}</text>
+
+    {
+      COLUMNS.map(column => (
+        <g>
+          <rect x={column.x} y='110' width='104' height='306' rx='10' class='ma-column' />
+          <circle cx={column.x + 14} cy='124' r='4' fill={column.color} />
+          <rect x={column.x + 24} y='120' width='48' height='8' rx='4' class='ma-bar' />
+          {CARD_Y.slice(0, column.cards).map(y => (
+            <g transform={`translate(${column.x + 8} ${y})`}>
+              <rect width='88' height='56' rx='8' class='ma-card' />
+              <rect x='10' y='10' width='42' height='13' rx='3' class='ma-plate' />
+              <rect x='10' y='10' width='7' height='13' rx='2' class='ma-plate-eu' />
+              <rect x='10' y='31' width='66' height='6' rx='3' class='ma-bar' />
+              <rect x='10' y='42' width='40' height='6' rx='3' class='ma-bar' />
+            </g>
+          ))}
+        </g>
+      ))
+    }
+
+    <!-- Una orden que avanza de columna en columna -->
+    <g class='ma-moving'>
+      <g transform='translate(44 336)'>
+        <rect width='88' height='56' rx='8' class='ma-card ma-card-active'></rect>
+        <rect x='10' y='10' width='42' height='13' rx='3' class='ma-plate'></rect>
+        <rect x='10' y='10' width='7' height='13' rx='2' class='ma-plate-eu'></rect>
+        <rect x='10' y='31' width='66' height='6' rx='3' class='ma-bar-accent'></rect>
+        <rect x='10' y='42' width='40' height='6' rx='3' class='ma-bar'></rect>
+      </g>
+    </g>
+  </g>
+
+  <!-- VeriFactu: factura con QR y validación -->
+  <g>
+    <rect x='406' y='60' width='180' height='178' rx='16' class='ma-panel ma-line'></rect>
+    <rect x='452' y='80' width='70' height='88' rx='7' class='ma-card'></rect>
+    <rect x='462' y='92' width='34' height='6' rx='3' class='ma-bar'></rect>
+    <rect x='462' y='104' width='50' height='6' rx='3' class='ma-bar'></rect>
+    <rect x='462' y='116' width='42' height='6' rx='3' class='ma-bar'></rect>
+    <g transform='translate(462 130)'>
+      {
+        QR.map((row, rowIndex) =>
+          [...row].map((cell, cellIndex) =>
+            cell === '1' ? (
+              <rect x={cellIndex * 6} y={rowIndex * 6} width='5' height='5' class='ma-ink-fill' />
+            ) : null
+          )
+        )
+      }
+    </g>
+    <g class='ma-badge'>
+      <circle cx='524' cy='164' r='17' fill='#22c55e'></circle>
+      <path
+        d='M516 164l6 6l10 -11'
+        class='ma-check'
+        fill='none'
+        stroke='#fff'
+        stroke-width='3.5'
+        stroke-linecap='round'
+        stroke-linejoin='round'></path>
+    </g>
+    <text x='496' y='218' text-anchor='middle' class='ma-ink' font-size='21' font-weight='600'>
+      VeriFactu
+    </text>
+  </g>
+
+  <!-- WhatsApp: recordatorios -->
+  <g>
+    <rect x='600' y='60' width='180' height='178' rx='16' class='ma-panel ma-line'></rect>
+    <g class='ma-bubble ma-bubble-1'>
+      <rect x='618' y='80' width='104' height='28' rx='14' class='ma-column'></rect>
+      <rect x='632' y='91' width='70' height='6' rx='3' class='ma-bar'></rect>
+    </g>
+    <g class='ma-bubble ma-bubble-2'>
+      <rect x='658' y='116' width='104' height='28' rx='14' fill='#25d366' fill-opacity='0.22'></rect>
+      <rect x='672' y='127' width='60' height='6' rx='3' fill='#16a34a' fill-opacity='0.55'></rect>
+      <path
+        d='M738 128l3 3l5 -6M744 128l3 3l5 -6'
+        fill='none'
+        stroke='#22c55e'
+        stroke-width='2'
+        stroke-linecap='round'
+        stroke-linejoin='round'></path>
+    </g>
+    <g class='ma-bubble ma-bubble-3'>
+      <rect x='618' y='152' width='56' height='26' rx='13' class='ma-column'></rect>
+      <circle cx='634' cy='165' r='3.5' class='ma-typing ma-muted-fill'></circle>
+      <circle cx='646' cy='165' r='3.5' class='ma-typing ma-muted-fill'></circle>
+      <circle cx='658' cy='165' r='3.5' class='ma-typing ma-muted-fill'></circle>
+    </g>
+    <text x='690' y='218' text-anchor='middle' class='ma-ink' font-size='21' font-weight='600'>
+      WhatsApp
+    </text>
+  </g>
+
+  <!-- OCR: lectura de facturas de proveedores -->
+  <g>
+    <rect x='406' y='252' width='180' height='178' rx='16' class='ma-panel ma-line'></rect>
+    <rect x='466' y='270' width='60' height='92' rx='6' class='ma-card'></rect>
+    <rect x='476' y='282' width='26' height='6' rx='3' class='ma-bar'></rect>
+    <rect x='476' y='296' width='40' height='5' rx='2.5' class='ma-bar'></rect>
+    <rect x='476' y='308' width='34' height='5' rx='2.5' class='ma-bar'></rect>
+    <rect x='476' y='320' width='40' height='5' rx='2.5' class='ma-bar'></rect>
+    <rect x='476' y='332' width='28' height='5' rx='2.5' class='ma-bar'></rect>
+    <rect x='494' y='346' width='22' height='7' rx='3' class='ma-bar-accent'></rect>
+    <g clip-path='url(#ma-receipt)'>
+      <g class='ma-scan'>
+        <rect x='466' y='246' width='60' height='24' fill='url(#ma-scan)'></rect>
+        <rect x='466' y='269' width='60' height='2' style='fill: var(--accent)'></rect>
+      </g>
+    </g>
+    <path
+      d='M454 272v-14h14M538 272v-14h-14M454 360v14h14M538 360v14h-14'
+      fill='none'
+      stroke='url(#ma-gradient)'
+      stroke-width='3'
+      stroke-linecap='round'></path>
+    <text x='496' y='412' text-anchor='middle' class='ma-ink' font-size='21' font-weight='600'>
+      OCR
+    </text>
+  </g>
+
+  <!-- Passkeys: acceso con huella -->
+  <g>
+    <rect x='600' y='252' width='180' height='178' rx='16' class='ma-panel ma-line'></rect>
+    <circle cx='690' cy='322' r='48' class='ma-halo'></circle>
+    <g
+      transform='translate(652 284) scale(3.2)'
+      fill='none'
+      stroke='url(#ma-gradient)'
+      stroke-width='1.5'
+      stroke-linecap='round'
+      stroke-linejoin='round'
+      class='ma-print'
+    >
+      <path d='M18.9 7a8 8 0 0 1 1.1 5v1a6 6 0 0 0 .8 3' pathLength='1'></path>
+      <path d='M8 11a4 4 0 0 1 8 0v1a10 10 0 0 0 2 6' pathLength='1'></path>
+      <path d='M12 11v2a14 14 0 0 0 2.5 8' pathLength='1'></path>
+      <path d='M8 15a18 18 0 0 0 1.8 6' pathLength='1'></path>
+      <path d='M4.9 19a22 22 0 0 1 -.9 -7v-1a8 8 0 0 1 12 -6.95' pathLength='1'></path>
+    </g>
+    <text x='690' y='412' text-anchor='middle' class='ma-ink' font-size='21' font-weight='600'>
+      Passkeys
+    </text>
+  </g>
+</svg>
+
+<style>
+  .management-art {
+    --ma-bg: #f4f6fb;
+    --ma-panel: #fff;
+    --ma-soft: rgb(11 11 42 / 0.05);
+    --ma-bar: rgb(11 11 42 / 0.12);
+
+    display: block;
+  }
+
+  :global(.dark) .management-art {
+    --ma-bg: #0d0d33;
+    --ma-panel: #15153f;
+    --ma-soft: rgb(255 255 255 / 0.05);
+    --ma-bar: rgb(255 255 255 / 0.14);
+  }
+
+  .ma-bg {
+    fill: var(--ma-bg);
+  }
+
+  .ma-dot {
+    fill: var(--glass-border);
+  }
+
+  .ma-panel {
+    fill: var(--ma-panel);
+  }
+
+  .ma-line {
+    stroke: var(--glass-border);
+  }
+
+  .ma-column {
+    fill: var(--ma-soft);
+  }
+
+  .ma-card {
+    fill: var(--ma-panel);
+    stroke: var(--glass-border);
+  }
+
+  .ma-card-active {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  .ma-bar {
+    fill: var(--ma-bar);
+  }
+
+  .ma-bar-accent {
+    fill: var(--accent);
+    fill-opacity: 0.7;
+  }
+
+  /* Matrícula: rectángulo blanco con la franja azul de la UE */
+  .ma-plate {
+    fill: #fff;
+    stroke: rgb(11 11 42 / 0.25);
+  }
+
+  .ma-plate-eu {
+    fill: #1d4ed8;
+  }
+
+  .ma-ink {
+    fill: var(--ink);
+  }
+
+  .ma-ink-fill {
+    fill: var(--ink);
+    fill-opacity: 0.8;
+  }
+
+  .ma-muted {
+    fill: var(--muted);
+  }
+
+  .ma-muted-fill {
+    fill: var(--muted);
+  }
+
+  .ma-halo {
+    fill: var(--accent);
+    fill-opacity: 0.08;
+  }
+
+  /* ---------- Animaciones (solo si el usuario no pide movimiento reducido) ---------- */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ma-moving {
+      animation: ma-advance 7s var(--ease-out-expo) infinite;
+    }
+
+    .ma-check {
+      stroke-dasharray: 24;
+      animation: ma-draw 3.5s ease-out infinite;
+    }
+
+    .ma-bubble {
+      transform-box: fill-box;
+      transform-origin: left bottom;
+      animation: ma-pop 6s var(--ease-spring) infinite;
+    }
+
+    .ma-bubble-2 {
+      transform-origin: right bottom;
+      animation-delay: 0.6s;
+    }
+
+    .ma-bubble-3 {
+      animation-delay: 1.2s;
+    }
+
+    .ma-typing {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ma-typing 1.2s ease-in-out infinite;
+    }
+
+    .ma-typing:nth-of-type(2) {
+      animation-delay: 0.15s;
+    }
+
+    .ma-typing:nth-of-type(3) {
+      animation-delay: 0.3s;
+    }
+
+    .ma-scan {
+      animation: ma-scan 2.8s ease-in-out infinite;
+    }
+
+    .ma-print path {
+      stroke-dasharray: 1;
+      animation: ma-draw-print 4s ease-in-out infinite;
+    }
+
+    .ma-print path:nth-child(2) {
+      animation-delay: 0.12s;
+    }
+
+    .ma-print path:nth-child(3) {
+      animation-delay: 0.24s;
+    }
+
+    .ma-print path:nth-child(4) {
+      animation-delay: 0.36s;
+    }
+
+    .ma-print path:nth-child(5) {
+      animation-delay: 0.48s;
+    }
+
+    .ma-halo {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ma-halo 4s ease-in-out infinite;
+    }
+  }
+
+  /* Pendiente → en taller → lista, y vuelve a empezar */
+  @keyframes ma-advance {
+    0%,
+    18% {
+      transform: translate(0, 0);
+      opacity: 1;
+    }
+    32%,
+    52% {
+      transform: translate(118px, -66px);
+    }
+    66%,
+    88% {
+      transform: translate(236px, -66px);
+      opacity: 1;
+    }
+    96% {
+      transform: translate(236px, -66px);
+      opacity: 0;
+    }
+    100% {
+      transform: translate(0, 0);
+      opacity: 0;
+    }
+  }
+
+  @keyframes ma-draw {
+    0%,
+    15% {
+      stroke-dashoffset: 24;
+    }
+    35%,
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes ma-pop {
+    0%,
+    4% {
+      opacity: 0;
+      scale: 0.6;
+    }
+    12%,
+    85% {
+      opacity: 1;
+      scale: 1;
+    }
+    95%,
+    100% {
+      opacity: 0;
+      scale: 1;
+    }
+  }
+
+  @keyframes ma-typing {
+    0%,
+    60%,
+    100% {
+      translate: 0 0;
+      opacity: 0.5;
+    }
+    30% {
+      translate: 0 -4px;
+      opacity: 1;
+    }
+  }
+
+  @keyframes ma-scan {
+    0% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(92px);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes ma-draw-print {
+    0% {
+      stroke-dashoffset: 1;
+    }
+    40%,
+    80% {
+      stroke-dashoffset: 0;
+    }
+    100% {
+      stroke-dashoffset: -1;
+    }
+  }
+
+  @keyframes ma-halo {
+    0%,
+    100% {
+      scale: 0.85;
+      opacity: 0.6;
+    }
+    50% {
+      scale: 1.1;
+      opacity: 1;
+    }
+  }
+</style>

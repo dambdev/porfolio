@@ -1,57 +1,109 @@
 ---
+import { Image } from 'astro:assets'
 import { PROJECTS } from '../constants/projects.js'
+import ArrowUpRightIcon from '../icons/ArrowUpRight.astro'
 import GitHubIcon from '../icons/GitHub.astro'
-import LinkIcon from '../icons/Link.astro'
+import LockIcon from '../icons/Lock.astro'
 import LinkButton from './LinkButton.astro'
+import { pick, t } from '../i18n/ui.js'
+
+const lang = Astro.currentLocale
+const { projects: copy } = t(lang)
+
+// Cada pantalla descarga la imagen del tamaño que necesita: ~470px en escritorio (dos columnas),
+// hasta 564px en móvil y tablet (max-w-xl menos márgenes)
+const IMAGE_WIDTHS = [480, 720, 1016]
+const IMAGE_SIZES = '(min-width: 1024px) 470px, (min-width: 608px) 564px, calc(100vw - 44px)'
 ---
 
-<ol>
+<ol class='space-y-28 lg:space-y-40'>
   {
-    PROJECTS.map(project => (
-      <li class='mb-16'>
-        <article class='group'>
-          <header>
-            <h3 class='text-2xl mb-4 font-bold text-gray-600 dark:text-gray-300'>
-              {project.title}
-            </h3>
-          </header>
-          <div class='flex flex-col lg:flex-row gap-y-8 lg:gap-y-0 lg:gap-x-8'>
-            <img
-              alt={`Imagen del proyecto ${project.title}`}
-              class='object-cover h-full scale-105 lg:w-1/2 lg:transition-all lg:opacity-80 lg:group-hover:opacity-100'
-              loading='lazy'
-              src={project.image.src}
-            />
-            <section>
-              <ul class='flex gap-x-4 w-full' aria-label='Tecnologías utilizadas'>
+    PROJECTS.map((project, index) => {
+      const number = String(index + 1).padStart(2, '0')
+      const reversed = index % 2 === 1
+      const title = pick(project.title, lang)
+
+      return (
+        <li>
+          <article class='group grid items-center gap-10 lg:grid-cols-2 lg:gap-14'>
+            <div
+              data-reveal={reversed ? 'right' : 'left'}
+              class:list={['relative', { 'lg:order-2': reversed }]}
+            >
+              <div
+                aria-hidden='true'
+                class='absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-tr from-accent-2/50 via-accent-3/30 to-accent/40 opacity-0 blur-2xl transition-opacity duration-700 group-hover:opacity-70'
+              />
+              <div
+                data-tilt='8'
+                class='glass relative overflow-hidden rounded-2xl p-1.5 shadow-2xl shadow-black/20 backdrop-blur-xl'
+              >
+                <div class='overflow-hidden rounded-xl'>
+                  {project.art ? (
+                    <project.art class='aspect-video w-full transition-transform duration-[1.2s] ease-out-expo group-hover:scale-105' />
+                  ) : (
+                    <Image
+                      src={project.image}
+                      alt={copy.alt(title)}
+                      widths={IMAGE_WIDTHS}
+                      sizes={IMAGE_SIZES}
+                      class='aspect-video w-full object-cover object-top transition-transform duration-[1.2s] ease-out-expo group-hover:scale-105'
+                      loading='lazy'
+                      decoding='async'
+                    />
+                  )}
+                </div>
+                <span class='tilt-glare' />
+              </div>
+            </div>
+
+            <div data-reveal style='--reveal-delay: 120ms' class='relative'>
+              <span
+                aria-hidden='true'
+                class='pointer-events-none absolute -top-16 -left-2 -z-10 text-[8rem] leading-none font-black tracking-tighter text-transparent select-none [-webkit-text-stroke:1px_var(--glass-border)] lg:-top-20 lg:text-[10rem]'
+              >
+                {number}
+              </span>
+              <span class='font-mono text-sm text-accent'>{number} — {copy.kicker}</span>
+              <h3 class='mt-2 text-3xl font-bold tracking-tight sm:text-4xl'>{title}</h3>
+              <p class='my-6 text-muted'>{pick(project.description, lang)}</p>
+              <ul class='flex flex-wrap gap-2' aria-label={copy.tech}>
                 {project.tags.map(tag => (
-                  <li>
-                    <span class='flex rounded-xl bg-gray-100 dark:bg-gray-800 p-3'>
-                      <tag.icon class='size-6' aria-hidden='true' />
-                      <span class='sr-only'>Tecnología utilizada</span>
-                    </span>
+                  <li class='glass inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-[translate,border-color] duration-300 hover:-translate-y-0.5 hover:border-accent/50'>
+                    <tag.icon class='size-4' aria-hidden='true' />
+                    {tag.name}
                   </li>
                 ))}
               </ul>
-              <p class='my-8 text-gray-700 dark:text-gray-400'>{project.description}</p>
-              <footer class='flex gap-x-4'>
+              <footer class='mt-8 flex gap-3'>
+                {project.private && (
+                  <p class='glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-muted'>
+                    <LockIcon class='size-4 text-accent' aria-hidden='true' />
+                    {copy.private}
+                  </p>
+                )}
+                {project.link && (
+                  <LinkButton href={project.link} variant='primary'>
+                    {copy.view}
+                    <span class='sr-only'>{title}</span>
+                    <ArrowUpRightIcon
+                      class='size-4 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5'
+                      aria-hidden='true'
+                    />
+                  </LinkButton>
+                )}
                 {project.github && (
                   <LinkButton href={project.github}>
                     <GitHubIcon class='size-4' aria-hidden='true' />
-                    Código
-                  </LinkButton>
-                )}
-                {project.link && (
-                  <LinkButton href={project.link}>
-                    <LinkIcon class='size-4' aria-hidden='true' />
-                    Ver
+                    {copy.code}
+                    <span class='sr-only'>{title}</span>
                   </LinkButton>
                 )}
               </footer>
-            </section>
-          </div>
-        </article>
-      </li>
-    ))
+            </div>
+          </article>
+        </li>
+      )
+    })
   }
 </ol>

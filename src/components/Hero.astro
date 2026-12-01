@@ -1,28 +1,181 @@
 ---
 import Badge from '../components/Badge.astro'
 import SocialPill from '../components/SocialPill.astro'
+import AstroIcon from '../icons/Astro.astro'
 import CVIcon from '../icons/CV.astro'
 import LinkedInIcon from '../icons/LinkedIn.astro'
 import MailIcon from '../icons/Mail.astro'
+import ReactIcon from '../icons/React.astro'
+import { getLang, homePath, t } from '../i18n/ui.js'
+
+const lang = getLang(Astro.currentLocale)
+const { hero } = t(lang)
+const [statusMain, statusExtra] = hero.status.split(' · ')
+
+const NAME = 'David Mirás Bellón'
+const words = NAME.split(' ')
+let charIndex = 0
+
+const ROTATING = ['React', 'Astro', 'Node.js', 'TypeScript', 'Tailwind']
+
+// Código de la tarjeta, ya separado en tokens para colorearlo: [clase, texto] o texto plano.
+// tk-k: palabra clave · tk-v: variable · tk-p: propiedad · tk-s: cadena · tk-b: booleano · tk-f: función · tk-c: comentario
+const CODE_WORDS = {
+  es: { file: 'hola.ts', name: 'nombre', role: 'rol', city: 'ciudad', cityValue: "'Coruña'", available: 'abiertoAOfertas', build: 'crear', thing: "'algo increíble'" },
+  en: { file: 'hello.ts', name: 'name', role: 'role', city: 'city', cityValue: "'A Coruña'", available: 'openToOffers', build: 'build', thing: "'something amazing'" }
+}
+const w = CODE_WORDS[lang]
+const CODE = [
+  [['c', `// ${w.file}`]],
+  [['k', 'const'], ' ', ['v', 'dambdev'], ' = {'],
+  ['  ', ['p', w.name], ': ', ['s', "'David Mirás'"], ','],
+  ['  ', ['p', w.role], ': ', ['s', "'Full Stack Developer'"], ','],
+  ['  ', ['p', w.city], ': ', ['s', w.cityValue], ','],
+  ['  ', ['p', 'stack'], ': ['],
+  ['    ', ['s', "'React'"], ', ', ['s', "'Next.js'"], ', ', ['s', "'Astro'"], ','],
+  ['    ', ['s', "'Node'"], ', ', ['s', "'TypeScript'"], ', ', ['s', "'MySQL'"]],
+  ['  ],'],
+  ['  ', ['p', w.available], ': ', ['b', 'true'], ','],
+  ['}'],
+  [],
+  [['v', 'dambdev'], '.', ['f', w.build], '(', ['s', w.thing], ')']
+]
 ---
 
-<Badge>Disponible para trabajar</Badge>
-<h1 class='text-4xl lg:text-5xl my-8 font-bold'>David Mirás Bellón (dambdev)</h1>
-<p class='text-xl mb-8 text-gray-800 dark:text-gray-300 max-w-md'>
-  <strong class='text-blue-600 dark:text-yellow-400'>Desarrollador Web Full Stack</strong> de Coruña.
-  Especializado en el desarrollo de aplicaciones web únicas e innovadoras.
-</p>
-<nav class='flex flex-wrap gap-4'>
-  <SocialPill href='/#contacto'>
-    <MailIcon class='size-4' />
-    Contáctame
-  </SocialPill>
-  <SocialPill href='https://linkedin.com/in/dambdev' target='_blank'>
-    <LinkedInIcon class='size-4' />
-    LinkedIn
-  </SocialPill>
-  <SocialPill href='/CV-David-Miras-Bellon.pdf' download='CV-David-Miras-Bellon.pdf'>
-    <CVIcon class='size-4' />
-    Descargar CV
-  </SocialPill>
-</nav>
+<div class='relative'>
+  <!-- Rejilla de fondo a todo el ancho; la capa "spot" solo se ve alrededor del ratón -->
+  <div
+    aria-hidden='true'
+    class='pointer-events-none absolute -top-40 -bottom-24 left-1/2 -z-10 w-screen -translate-x-1/2'
+  >
+    <div class='hero-grid absolute inset-0'></div>
+    <div id='hero-spot' class='hero-grid hero-grid-spot absolute inset-0'></div>
+  </div>
+
+  <div class='grid items-center gap-16 lg:grid-cols-[1.1fr_1fr] lg:gap-12'>
+    <div>
+      <div class='hero-in' style='--d: 0'>
+        <Badge>{hero.badge}</Badge>
+      </div>
+
+      <h1 class='my-8 text-5xl leading-[1.02] font-bold tracking-tighter sm:text-6xl'>
+        <span class='sr-only'>{NAME} (dambdev)</span>
+        <span aria-hidden='true'>
+          {
+            words.map((word, wordIndex) => (
+              <>
+                <span class='inline-block whitespace-nowrap'>
+                  {[...word].map(char => (
+                    <span class='char' style={`--i: ${charIndex++}`}>
+                      {char}
+                    </span>
+                  ))}
+                </span>
+                {wordIndex < words.length - 1 && ' '}
+              </>
+            ))
+          }
+          <span
+            class='hero-in mt-2 block font-mono text-3xl font-semibold tracking-tight sm:text-4xl'
+            style='--d: 450'
+          >
+            <span class='text-gradient'>(dambdev)</span>
+          </span>
+        </span>
+      </h1>
+
+      <p class='hero-in mb-10 max-w-lg text-xl text-muted' style='--d: 400'>
+        <strong class='text-gradient font-semibold'>{hero.role}</strong>{' '}
+        {hero.intro}{' '}
+        <span class='sr-only'>{ROTATING.join(', ')}.</span>
+        <span aria-hidden='true' class='rotator font-semibold text-ink'>
+          <span class='rotator-track'>
+            {ROTATING.map(word => <span>{word}</span>)}
+            <span>{ROTATING[0]}</span>
+          </span>
+        </span>
+      </p>
+
+      <nav class='hero-in flex flex-wrap gap-3' style='--d: 550' aria-label={hero.links}>
+        <SocialPill href={homePath(lang, '#contacto')} variant='primary'>
+          <MailIcon class='size-4' aria-hidden='true' />
+          {hero.contact}
+        </SocialPill>
+        <SocialPill href='https://linkedin.com/in/dambdev' target='_blank'>
+          <LinkedInIcon class='size-4' aria-hidden='true' />
+          LinkedIn
+        </SocialPill>
+        <SocialPill href={`/${hero.cvFile}`} download={hero.cvFile}>
+          <CVIcon class='size-4' aria-hidden='true' />
+          {hero.cv}
+        </SocialPill>
+      </nav>
+    </div>
+
+    <!-- Tarjeta de código decorativa: se escribe sola (src/scripts/hero-typing.js) -->
+    <div class='hero-in relative mx-auto w-full max-w-md' style='--d: 300' aria-hidden='true'>
+      <div
+        class='absolute -inset-8 -z-10 rounded-[3rem] bg-gradient-to-tr from-accent-2/40 via-accent-3/25 to-accent/30 blur-3xl'
+      >
+      </div>
+      <div class='float'>
+        <div
+          data-tilt='12'
+          class='relative overflow-hidden rounded-2xl border border-white/10 bg-[#0b0b26]/90 text-white shadow-2xl shadow-black/40 backdrop-blur-xl'
+        >
+          <div class='flex items-center gap-2 border-b border-white/10 px-4 py-3'>
+            <span class='size-3 rounded-full bg-[#ff5f57]'></span>
+            <span class='size-3 rounded-full bg-[#febc2e]'></span>
+            <span class='size-3 rounded-full bg-[#28c840]'></span>
+            <span class='ml-3 font-mono text-xs text-white/50'>dambdev.ts</span>
+          </div>
+          <div class='flex gap-4 p-4 font-mono text-[11px] leading-6 sm:p-5 sm:text-[13px]'>
+            <span class='text-right text-white/25 select-none'>
+              {CODE.map((_, index) => <span class='block'>{index + 1}</span>)}
+            </span>
+            <pre
+              id='hero-code'
+              class='min-w-0 flex-1 overflow-hidden font-mono whitespace-pre'><code>{CODE.map((line, lineIndex) => (<>{line.map(token => typeof token === 'string' ? token : <span class={`tk-${token[0]}`}>{token[1]}</span>)}{lineIndex < CODE.length - 1 && '\n'}</>))}</code></pre>
+          </div>
+          <div
+            id='hero-code-status'
+            class='code-status flex items-center gap-2 border-t border-white/10 px-4 py-2.5 font-mono text-[11px] text-emerald-300'
+          >
+            <span class='size-1.5 rounded-full bg-emerald-400'></span>
+            <span>
+              {statusMain}
+              {/* En móvil la segunda parte quedaría debajo del icono flotante de Astro */}
+              {statusExtra && <span class='hidden sm:inline'>{` · ${statusExtra}`}</span>}
+            </span>
+          </div>
+          <span class='tilt-glare'></span>
+        </div>
+      </div>
+
+      <div
+        class='float glass absolute -top-5 -right-3 grid size-14 place-items-center rounded-2xl shadow-xl backdrop-blur-xl sm:-right-6'
+        style='animation-delay: -2s'
+      >
+        <ReactIcon class='size-8 text-[#61dafb]' />
+      </div>
+      <div
+        class='float glass absolute right-8 -bottom-7 grid size-14 place-items-center rounded-2xl shadow-xl backdrop-blur-xl'
+        style='animation-delay: -4s'
+      >
+        <AstroIcon class='size-8 text-accent-2' />
+      </div>
+    </div>
+  </div>
+
+  <a
+    href={homePath(lang, '#experiencia')}
+    class='hero-in absolute -bottom-20 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs text-muted transition-colors hover:text-ink lg:flex'
+    style='--d: 1000'
+    aria-label={hero.scrollLabel}
+  >
+    <span class='flex h-9 w-6 justify-center rounded-full border-2 border-current pt-1.5'>
+      <span class='scroll-hint-wheel block h-2 w-1 rounded-full bg-current'></span>
+    </span>
+    {hero.scroll}
+  </a>
+</div>

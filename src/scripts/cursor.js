@@ -1,0 +1,72 @@
+import { canAnimatePointer } from './motion.js'
+
+const INTERACTIVE = 'a, button, label, [data-cursor="hover"]'
+const TEXT_FIELDS = 'input, textarea'
+
+// Punto que va pegado al ratón, anillo y halo del fondo que lo siguen con inercia.
+// Todo se mueve con transform dentro de un único requestAnimationFrame.
+export function initCursor() {
+  if (!canAnimatePointer()) return
+
+  const dot = document.getElementById('cursor-dot')
+  const ring = document.getElementById('cursor-ring')
+  const glow = document.getElementById('cursor-glow')
+  if (!dot || !ring) return
+
+  document.documentElement.classList.add('has-cursor')
+
+  const mouse = { x: innerWidth / 2, y: innerHeight / 2 }
+  const ringPos = { ...mouse }
+  const glowPos = { ...mouse }
+  let visible = false
+  let frame = 0
+
+  const setVisible = value => {
+    visible = value
+    for (const el of [dot, ring, glow]) el?.classList.toggle('is-visible', value)
+  }
+
+  const render = () => {
+    ringPos.x += (mouse.x - ringPos.x) * 0.2
+    ringPos.y += (mouse.y - ringPos.y) * 0.2
+    glowPos.x += (mouse.x - glowPos.x) * 0.08
+    glowPos.y += (mouse.y - glowPos.y) * 0.08
+
+    dot.style.transform = `translate3d(${mouse.x}px, ${mouse.y}px, 0)`
+    ring.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0)`
+    if (glow) glow.style.transform = `translate3d(${glowPos.x}px, ${glowPos.y}px, 0)`
+
+    const settled =
+      Math.abs(mouse.x - glowPos.x) < 0.5 && Math.abs(mouse.y - glowPos.y) < 0.5
+    frame = settled ? 0 : requestAnimationFrame(render)
+  }
+
+  const wake = () => {
+    if (!frame) frame = requestAnimationFrame(render)
+  }
+
+  window.addEventListener(
+    'pointermove',
+    event => {
+      if (event.pointerType !== 'mouse') return
+      mouse.x = event.clientX
+      mouse.y = event.clientY
+      if (!visible) setVisible(true)
+
+      const target = event.target instanceof Element ? event.target : null
+      const overText = Boolean(target?.closest(TEXT_FIELDS))
+      const hovering = !overText && Boolean(target?.closest(INTERACTIVE))
+      dot.classList.toggle('is-hovering', hovering)
+      ring.classList.toggle('is-hovering', hovering)
+      dot.style.opacity = overText ? '0' : ''
+      ring.style.opacity = overText ? '0' : ''
+
+      wake()
+    },
+    { passive: true }
+  )
+
+  document.documentElement.addEventListener('pointerleave', () => setVisible(false))
+  window.addEventListener('pointerdown', () => ring.classList.add('is-pressed'))
+  window.addEventListener('pointerup', () => ring.classList.remove('is-pressed'))
+}

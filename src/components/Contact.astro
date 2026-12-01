@@ -1,41 +1,122 @@
 ---
-import Button from './Button.astro'
-import Input from './Input.astro'
-import Label from './Label.astro'
+import ArrowUpRightIcon from '../icons/ArrowUpRight.astro'
+import GitHubIcon from '../icons/GitHub.astro'
+import LinkedInIcon from '../icons/LinkedIn.astro'
 import MailIcon from '../icons/Mail.astro'
-import Textarea from './Textarea.astro'
+import PhoneIcon from '../icons/Phone.astro'
 import TrashIcon from '../icons/Trash.astro'
-import ContactToaster from './ContactToaster.jsx'
+import Button from './Button.astro'
+import Field from './Field.astro'
+import { t } from '../i18n/ui.js'
+
+const { contact } = t(Astro.currentLocale)
+
+const CHANNELS = [
+  { label: 'Email', value: 'dambdev@icloud.com', href: 'mailto:dambdev@icloud.com', icon: MailIcon },
+  { label: contact.phone, value: '680\u00a0367\u00a0798', href: 'tel:680367798', icon: PhoneIcon },
+  {
+    label: 'LinkedIn',
+    value: 'in/dambdev',
+    href: 'https://linkedin.com/in/dambdev',
+    icon: LinkedInIcon,
+    external: true
+  },
+  {
+    label: 'GitHub',
+    value: 'dambdev',
+    href: 'https://github.com/dambdev',
+    icon: GitHubIcon,
+    external: true
+  }
+]
 ---
 
-<div class='lg:flex items-center'>
-  <form class='flex flex-col gap-3 lg:w-2/3' id='contactForm'>
-    <Label for='name'>Nombre</Label>
-    <Input id='name' name='name' placeholder='Escribe tu nombre' type='text' autocomplete='name' />
-    <Label for='email'>Email</Label>
-    <Input
-      id='email'
-      name='email'
-      placeholder='Escribe tu email'
-      type='email'
-      autocomplete='email'
+<!-- En escritorio las dos columnas miden lo mismo: el mensaje crece hasta igualar la lista -->
+<div class='grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-14'>
+  <form
+    id='contactForm'
+    data-msg-loading={contact.loading}
+    data-msg-success={contact.success}
+    data-msg-error={contact.error}
+    data-reveal
+    data-spotlight
+    class='glass flex flex-col gap-4 rounded-3xl p-6 shadow-2xl shadow-black/10 backdrop-blur-xl sm:p-8'
+  >
+    <!-- Campo trampa: las personas no lo ven, pero los bots lo rellenan. Si llega con
+         contenido, el formulario no se envía (y Formspree también descarta _gotcha). -->
+    <input
+      type='text'
+      name='_gotcha'
+      tabindex='-1'
+      autocomplete='off'
+      aria-hidden='true'
+      style='display: none'
     />
-    <Label for='message'>Mensaje</Label>
-    <Textarea id='message' name='message' />
-    <div class='flex gap-x-4 mt-4'>
-      <Button type='submit'>
-        <MailIcon class='size-5' />
-        Enviar
+    <Field id='name' label={contact.name} type='text' autocomplete='name' />
+    <Field id='email' label={contact.email} type='email' autocomplete='email' />
+    <Field
+      id='message'
+      label={contact.message}
+      multiline
+      minlength='10'
+      maxlength='1000'
+      class='flex flex-1 flex-col'
+    />
+    <!-- En móvil los dos botones no caben en una fila: se apilan a todo el ancho -->
+    <div class='mt-2 grid gap-3 sm:flex sm:flex-wrap'>
+      <Button type='submit' variant='primary' class='justify-center'>
+        <MailIcon class='size-5' aria-hidden='true' />
+        {contact.send}
       </Button>
-      <Button type='reset'>
-        <TrashIcon class='size-5' />
-        Limpiar
+      <Button type='reset' class='justify-center'>
+        <TrashIcon class='size-5' aria-hidden='true' />
+        {contact.reset}
       </Button>
     </div>
   </form>
+
+  <aside
+    data-reveal='right'
+    style='--reveal-delay: 120ms'
+    aria-labelledby='contact-title'
+    class='flex flex-col'
+  >
+    <h3 id='contact-title' class='text-2xl leading-none font-semibold tracking-tight'>
+      {contact.title}
+    </h3>
+    <p class='mt-3 mb-6 text-muted'>
+      {contact.text}
+    </p>
+    <ul class='space-y-3'>
+      {
+        CHANNELS.map(channel => (
+          <li>
+            <a
+              href={channel.href}
+              data-spotlight
+              class='glass group flex items-center gap-4 rounded-2xl p-4 transition-[border-color,translate] duration-300 hover:translate-x-1 hover:border-accent/50'
+              {...(channel.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            >
+              <span class='grid size-10 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent'>
+                <channel.icon class='size-5' aria-hidden='true' />
+              </span>
+              <span class='min-w-0 flex-1'>
+                <span class='block text-xs text-muted'>{channel.label}</span>
+                <span class='block truncate font-medium'>{channel.value}</span>
+              </span>
+              <ArrowUpRightIcon
+                class='size-4 text-muted transition-[translate,color] duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent'
+                aria-hidden='true'
+              />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </aside>
 </div>
 
-<ContactToaster client:load />
+<ol id='toaster' class='toaster' aria-live='polite' aria-label={contact.toasts}></ol>
 
 <script>
   import { initContactForm } from '../scripts/contact-form'

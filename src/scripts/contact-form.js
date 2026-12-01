@@ -1,4 +1,5 @@
-import { toast } from 'sonner'
+import { toast } from './toast.js'
+import { burst } from './confetti.js'
 
 export function initContactForm() {
   const formUrl = import.meta.env.PUBLIC_FORM_URL
@@ -9,6 +10,13 @@ export function initContactForm() {
   form.addEventListener('submit', async event => {
     event.preventDefault()
     const formData = new FormData(event.target)
+
+    // Un bot ha rellenado el campo trampa: se le da la respuesta de éxito sin enviar nada
+    if (formData.get('_gotcha')) {
+      form.reset()
+      toast.success(form.dataset.msgSuccess)
+      return
+    }
 
     const submitButton = form.querySelector('button[type="submit"]')
     if (submitButton) submitButton.disabled = true
@@ -27,15 +35,16 @@ export function initContactForm() {
             throw new Error(`Status: ${response.status}`)
           }
           form.reset()
+          burst(submitButton)
           return response
         })
         .finally(() => {
           if (submitButton) submitButton.disabled = false
         }),
       {
-        loading: 'Procesando formulario...',
-        success: 'Formulario enviado con éxito!',
-        error: error => `Error al enviar el formulario: ${error.message}`
+        loading: form.dataset.msgLoading,
+        success: form.dataset.msgSuccess,
+        error: error => `${form.dataset.msgError} ${error.message}`
       }
     )
   })

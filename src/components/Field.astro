@@ -1,0 +1,43 @@
+---
+// Campo con etiqueta flotante: la etiqueta hace de placeholder y sube al escribir.
+// placeholder=' ' es necesario para que el CSS sepa si el campo está vacío.
+const { id, label, multiline = false, class: className, ...props } = Astro.props
+---
+
+<div class:list={['relative', className]}>
+  {
+    multiline ? (
+      <textarea
+        {...props}
+        id={id}
+        name={id}
+        placeholder=' '
+        rows='4'
+        required
+        data-auto-resize='true'
+        class='field-control peer flex-1 resize-none'
+      />
+    ) : (
+      <input {...props} id={id} name={id} placeholder=' ' required class='field-control peer' />
+    )
+  }
+  <label for={id} class='field-label'>{label}</label>
+</div>
+
+<script>
+  // El área de texto puede estirarse para llenar el formulario (flex-1): solo se le fija
+  // una altura mínima cuando el texto no cabe en el espacio que ya tiene
+  function autoResize(textarea: HTMLTextAreaElement): void {
+    textarea.style.minHeight = ''
+    if (textarea.scrollHeight > textarea.clientHeight) {
+      textarea.style.minHeight = `${textarea.scrollHeight + 2}px`
+    }
+  }
+
+  document.querySelectorAll<HTMLTextAreaElement>('textarea[data-auto-resize="true"]').forEach(textarea => {
+    autoResize(textarea)
+    textarea.addEventListener('input', () => autoResize(textarea))
+    // El evento reset llega antes de vaciar el campo: se recalcula en el siguiente frame
+    textarea.form?.addEventListener('reset', () => requestAnimationFrame(() => autoResize(textarea)))
+  })
+</script>

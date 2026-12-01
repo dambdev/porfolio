@@ -1,66 +1,154 @@
 ---
 import Moon from '../icons/Moon.astro'
+import Search from '../icons/Search.astro'
 import Sun from '../icons/Sun.astro'
-import Hamburguer from '../icons/Hamburguer.astro'
-import { navItems } from '../constants/navigation.js'
+import { SECTIONS } from '../constants/navigation.js'
+import { LANGS, getLang, homePath, t } from '../i18n/ui.js'
+
+const lang = getLang(Astro.currentLocale)
+const { nav } = t(lang)
+const otherLang = LANGS.find(other => other !== lang)
+const links = SECTIONS.map(id => ({ id, title: nav.items[id], url: homePath(lang, `#${id}`) }))
+// El nombre accesible empieza por lo que se ve ("EN"), para quien maneja la web por voz
+const langLabel = `${otherLang?.toUpperCase()}: ${nav.switchLabel}`
 ---
 
-<header class='fixed top-2 z-10 flex items-center justify-center w-full mx-auto' role='banner'>
+<div aria-hidden='true' class='scroll-progress fixed inset-x-0 top-0 z-50 h-[3px]'></div>
+
+<header class='fixed top-3 z-30 flex w-full items-center justify-center'>
+  <!--
+    Las clases .vt dan nombre a la barra y a cada pieza para la transición entre idiomas
+    (View Transitions): cada enlace se desliza a su nuevo sitio en lugar de saltar.
+  -->
   <nav
-    class='nav-animation hidden sm:flex justify-center items-center px-4 py-2 gap-x-4 text-sm font-semibold rounded-full shadow-md bg-gray-100 dark:bg-gray-800 border border-gray-200/50 dark:border-gray-700/50'
-    aria-label='Navegación principal'
+    id='desktop-nav'
+    style='--vt: site-nav'
+    class='vt nav-animation relative hidden items-center gap-x-1 rounded-full border border-black/5 bg-white/70 p-1.5 text-sm font-medium shadow-lg shadow-black/5 backdrop-blur-xl sm:flex dark:border-white/10 dark:bg-[#0a0a2e]/70 dark:shadow-black/30'
+    aria-label={nav.main}
   >
+    <span
+      id='nav-indicator'
+      aria-hidden='true'
+      style='--vt: nav-indicator'
+      class='vt absolute top-1.5 bottom-1.5 left-0 rounded-full bg-black/[0.06] opacity-0 transition-[transform,width,opacity] duration-500 ease-[var(--ease-out-expo)] dark:bg-white/10'
+    ></span>
     {
-      navItems.map(link => (
+      links.map(link => (
         <a
-          class='hover:text-blue-500 transition-all'
-          aria-label={`Enlace a ${link.label}`}
+          style={`--vt: nav-${link.id}`}
+          class='vt vt-text relative z-10 rounded-full px-3.5 py-1.5 text-ink/60 transition-colors duration-300 hover:text-ink aria-[current=true]:text-ink'
           href={link.url}
-          id={`desktop-${link.label}`}
+          id={`desktop-${link.id}`}
         >
           {link.title}
         </a>
       ))
     }
+    <span
+      aria-hidden='true'
+      style='--vt: nav-sep'
+      class='vt mx-1 h-5 w-px bg-black/10 dark:bg-white/15'
+    ></span>
     <button
-      id='theme-toggle'
-      aria-label='Cambiar tema entre claro y oscuro'
-      class='cursor-pointer hover:text-blue-500 transition-all'
+      type='button'
+      data-palette-open
+      aria-haspopup='dialog'
+      aria-keyshortcuts='Meta+K Control+K'
+      style='--vt: nav-palette'
+      class='vt flex h-8 cursor-pointer items-center gap-1.5 rounded-full pr-1.5 pl-2.5 text-ink/70 transition-colors hover:bg-black/5 hover:text-accent dark:hover:bg-white/10'
     >
-      <Moon class='dark:hidden size-5' />
-      <Sun class='hidden dark:inline size-5' />
+      <!-- Texto oculto en vez de aria-label: así el nombre incluye el atajo que se ve ("Ctrl K") -->
+      <span class='sr-only'>{nav.palette}</span>
+      <Search class='size-4' aria-hidden='true' />
+      <kbd class='kbd'><span class='mac-only'>⌘</span><span class='not-mac'>Ctrl</span>K</kbd>
     </button>
+    <button
+      type='button'
+      id='theme-toggle'
+      aria-label={nav.theme}
+      style='--vt: nav-theme'
+      class='vt theme-button relative grid size-8 cursor-pointer place-items-center rounded-full text-ink/70 transition-colors hover:bg-black/5 hover:text-accent dark:hover:bg-white/10'
+    >
+      <Moon
+        class='size-[18px] transition-[scale,rotate,opacity] duration-500 ease-spring dark:scale-0 dark:-rotate-90 dark:opacity-0'
+        aria-hidden='true'
+      />
+      <Sun
+        class='absolute size-[18px] transition-[scale,rotate,opacity] duration-500 ease-spring scale-0 rotate-90 opacity-0 dark:scale-100 dark:rotate-0 dark:opacity-100'
+        aria-hidden='true'
+      />
+    </button>
+    <a
+      href={homePath(otherLang)}
+      hreflang={otherLang}
+      lang={otherLang}
+      data-lang-switch
+      aria-label={langLabel}
+      style='--vt: nav-lang'
+      class='vt vt-text grid h-8 place-items-center rounded-full px-2.5 font-mono text-xs font-semibold text-ink/70 uppercase transition-colors hover:bg-black/5 hover:text-accent dark:hover:bg-white/10'
+    >
+      {otherLang}
+    </a>
   </nav>
 
   <div class='sm:hidden'>
-    <input type='checkbox' id='menu-toggle' class='hidden peer' />
-    <label for='menu-toggle' class='cursor-pointer block fixed top-3 right-3 z-20'>
-      <Hamburguer class='size-9 peer-checked:hidden' />
+    <input
+      type='checkbox'
+      id='menu-toggle'
+      aria-label={nav.menu}
+      aria-controls='mobile-menu'
+      class='peer sr-only'
+    />
+    <label
+      for='menu-toggle'
+      class='menu-button glass fixed top-3 right-3 z-40 grid size-11 cursor-pointer place-items-center rounded-full backdrop-blur-xl peer-focus-visible:outline-2 peer-focus-visible:outline-accent'
+    >
+      <span class='burger' aria-hidden='true'><span></span><span></span><span></span></span>
     </label>
+
+    <!-- Al tocar fuera del menú se cierra (src/scripts/close-mobile-menu.js). No es un segundo
+         <label> del checkbox porque los lectores de pantalla llevan mal los campos con dos -->
+    <div id='menu-backdrop' aria-hidden='true' class='menu-backdrop fixed inset-0 z-20'></div>
+
     <nav
       id='mobile-menu'
-      class='hidden peer-checked:flex flex-col items-end gap-4 pl-12 pr-4 pt-14 text-sm font-semibold fixed top-0 bottom-0 right-0 backdrop-blur-sm'
+      aria-label={nav.mobile}
+      style='--vt: mobile-menu'
+      class='vt mobile-menu fixed inset-y-0 right-0 z-30 flex w-72 max-w-[85vw] flex-col gap-2 border-l border-black/5 bg-white/80 px-6 pt-20 pb-8 backdrop-blur-2xl dark:border-white/10 dark:bg-[#05052a]/85'
     >
-      <button
-        id='mobile-theme-toggle'
-        aria-label='Cambiar tema entre claro y oscuro'
-        class='cursor-pointer hover:text-blue-500 transition-all absolute top-4 left-3'
-      >
-        <Moon class='dark:hidden size-7' />
-        <Sun class='hidden dark:inline size-7' />
-      </button>
       {
-        navItems.map(link => (
+        links.map((link, index) => (
           <a
-            class='hover:text-blue-500 transition-all text-lg'
-            aria-label={`Enlace a ${link.label}`}
+            class='mobile-link flex items-center justify-between rounded-2xl px-4 py-3 text-2xl font-semibold tracking-tight text-ink/70 transition-colors hover:text-ink aria-[current=true]:bg-black/5 aria-[current=true]:text-ink dark:aria-[current=true]:bg-white/10'
+            style={`--i: ${index}`}
             href={link.url}
-            id={`mobile-${link.label}`}
+            id={`mobile-${link.id}`}
           >
             {link.title}
+            <span aria-hidden='true' class='font-mono text-xs text-accent'>
+              0{index + 1}
+            </span>
           </a>
         ))
       }
+      <div class='mobile-link mt-auto flex gap-2' style={`--i: ${links.length}`}>
+        <button type='button' id='mobile-theme-toggle' class='btn btn-ghost flex-1 justify-center'>
+          <Moon class='size-5 dark:hidden' aria-hidden='true' />
+          <Sun class='hidden size-5 dark:inline' aria-hidden='true' />
+          <span class='dark:hidden'>{nav.dark}</span>
+          <span class='hidden dark:inline'>{nav.light}</span>
+        </button>
+        <a
+          href={homePath(otherLang)}
+          hreflang={otherLang}
+          lang={otherLang}
+          data-lang-switch
+          aria-label={langLabel}
+          class='btn btn-ghost justify-center font-mono font-semibold uppercase'
+        >
+          {otherLang}
+        </a>
+      </div>
     </nav>
   </div>
 
@@ -77,16 +165,114 @@ import { navItems } from '../constants/navigation.js'
         background-color: transparent;
         box-shadow: none;
         border-color: transparent;
+        backdrop-filter: none;
       }
+    }
+
+    /* Hamburguesa que se convierte en X */
+    .burger {
+      position: relative;
+      display: block;
+      width: 20px;
+      height: 14px;
+    }
+
+    .burger span {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      transition:
+        transform 0.5s var(--ease-out-expo),
+        opacity 0.3s;
+    }
+
+    .burger span:nth-child(1) {
+      top: 0;
+    }
+
+    .burger span:nth-child(2) {
+      top: 6px;
+    }
+
+    .burger span:nth-child(3) {
+      top: 12px;
+    }
+
+    .peer:checked ~ .menu-button .burger span:nth-child(1) {
+      transform: translateY(6px) rotate(45deg);
+    }
+
+    .peer:checked ~ .menu-button .burger span:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+
+    .peer:checked ~ .menu-button .burger span:nth-child(3) {
+      transform: translateY(-6px) rotate(-45deg);
+    }
+
+    /* Panel lateral que entra deslizando, con los enlaces escalonados */
+    .menu-backdrop {
+      background: rgb(0 0 0 / 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+
+    .mobile-menu {
+      visibility: hidden;
+      transform: translateX(100%);
+      transition:
+        transform 0.6s var(--ease-out-expo),
+        visibility 0s 0.6s;
+    }
+
+    .mobile-link {
+      opacity: 0;
+      transform: translateX(32px);
+      transition:
+        opacity 0.5s var(--ease-out-expo),
+        transform 0.6s var(--ease-out-expo),
+        color 0.3s,
+        background-color 0.3s;
+    }
+
+    .peer:checked ~ .menu-backdrop {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .peer:checked ~ .mobile-menu {
+      visibility: visible;
+      transform: none;
+      transition:
+        transform 0.6s var(--ease-out-expo),
+        visibility 0s;
+    }
+
+    .peer:checked ~ .mobile-menu .mobile-link {
+      opacity: 1;
+      transform: none;
+      transition-delay: calc(var(--i) * 55ms + 120ms);
+    }
+
+    :global(body:has(#menu-toggle:checked)) {
+      overflow: hidden;
     }
   </style>
 
   <script>
     import { initActiveNav } from '../scripts/active-nav.js'
     import { initMobileMenuClose } from '../scripts/close-mobile-menu.js'
-    import { initTheme, initThemeToggle } from '../scripts/theme-toggle.js'
+    import { initLangSwitch, restoreLangSwitch } from '../scripts/lang-switch.js'
+    import { initThemeToggle } from '../scripts/theme-toggle.js'
 
-    initTheme()
+    // Primero el scroll (si vienes del otro idioma): el menú activo parte de la posición final
+    restoreLangSwitch()
+    initLangSwitch()
     initActiveNav()
     initMobileMenuClose()
     initThemeToggle()

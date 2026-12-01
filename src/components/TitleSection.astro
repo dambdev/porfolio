@@ -1,3 +1,12 @@
-<h2 class='flex items-center mb-12 text-3xl font-semibold gap-x-4'>
-  <slot />
+<h2 data-reveal class='mb-14 flex items-center gap-x-4 text-3xl font-semibold tracking-tight sm:text-4xl'>
+  <span
+    class='glass grid size-12 shrink-0 place-items-center rounded-2xl text-accent shadow-lg shadow-accent/25'
+  >
+    <slot name='icon' />
+  </span>
+  <span><slot /></span>
+  <span
+    aria-hidden='true'
+    class='title-line hidden h-px flex-1 bg-gradient-to-r from-accent/70 via-accent-2/30 to-transparent sm:block'
+  ></span>
 </h2>

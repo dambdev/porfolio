@@ -1,0 +1,52 @@
+---
+import { SKILLS } from '../constants/skills.js'
+import { t } from '../i18n/ui.js'
+
+const { about } = t(Astro.currentLocale)
+---
+
+<div class='relative left-1/2 w-screen -translate-x-1/2 space-y-4 px-4' data-reveal>
+  <h3 class='mb-8 text-center font-mono text-sm tracking-widest text-muted uppercase'>
+    {about.skills}
+  </h3>
+  {
+    SKILLS.map((row, rowIndex) => (
+      <div class='marquee overflow-hidden'>
+        <div class:list={['marquee-track flex', { 'is-reverse': rowIndex % 2 === 1 }]}>
+          <ul class='flex' aria-label={about.skillsRow(rowIndex + 1)}>
+            {row.map(skill => (
+              <li class='glass mr-3 inline-flex items-center gap-2.5 rounded-2xl px-5 py-3 font-medium whitespace-nowrap transition-[border-color,translate] duration-300 hover:-translate-y-1 hover:border-accent/50'>
+                <skill.icon class:list={['size-6', skill.class]} aria-hidden='true' />
+                {skill.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  // Convierte cada fila en una cinta infinita: clona la lista hasta llenar una pantalla
+  // ancha por mitad y la desplaza un 50 %, así el salto al reiniciar no se nota.
+  const MIN_ITEMS_PER_HALF = 14
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('.marquee-track').forEach(track => {
+      const list = track.querySelector('ul')
+      if (!list) return
+
+      const copies = Math.ceil(MIN_ITEMS_PER_HALF / list.children.length)
+      for (let i = 1; i < copies * 2; i++) {
+        const clone = list.cloneNode(true) as HTMLElement
+        clone.removeAttribute('aria-label')
+        clone.setAttribute('aria-hidden', 'true')
+        track.append(clone)
+      }
+
+      track.style.setProperty('--duration', `${list.children.length * copies * 3.2}s`)
+      track.classList.add('is-ready')
+    })
+  }
+</script>
