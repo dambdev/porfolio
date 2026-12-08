@@ -2,7 +2,9 @@ export function initMobileMenuClose() {
   const menuToggle = document.getElementById('menu-toggle')
   if (!(menuToggle instanceof HTMLInputElement)) return
 
-  document.querySelectorAll('#mobile-menu a').forEach(link => {
+  // El del idioma no: el menú sigue abierto en la otra versión y sus textos se descifran
+  // (lang-switch.js y page-decode.js)
+  document.querySelectorAll('#mobile-menu a:not([data-lang-switch])').forEach(link => {
     link.addEventListener('click', () => {
       menuToggle.checked = false
     })

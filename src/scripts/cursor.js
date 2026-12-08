@@ -2,6 +2,9 @@ import { canAnimatePointer } from './motion.js'
 
 const INTERACTIVE = 'a, button, label, [data-cursor="hover"]'
 const TEXT_FIELDS = 'input, textarea'
+// Con etiqueta: el anillo se hace un círculo de color con el texto (las capturas de los
+// proyectos, «Ver»; David, 08/12/2026)
+const LABELLED = '[data-cursor-label]'
 
 // Punto que va pegado al ratón, anillo y halo del fondo que lo siguen con inercia.
 // Todo se mueve con transform dentro de un único requestAnimationFrame.
@@ -10,6 +13,7 @@ export function initCursor() {
 
   const dot = document.getElementById('cursor-dot')
   const ring = document.getElementById('cursor-ring')
+  const label = document.getElementById('cursor-label')
   const glow = document.getElementById('cursor-glow')
   if (!dot || !ring) return
 
@@ -55,10 +59,13 @@ export function initCursor() {
 
       const target = event.target instanceof Element ? event.target : null
       const overText = Boolean(target?.closest(TEXT_FIELDS))
-      const hovering = !overText && Boolean(target?.closest(INTERACTIVE))
+      const labelled = overText ? null : target?.closest(LABELLED)
+      const hovering = !overText && !labelled && Boolean(target?.closest(INTERACTIVE))
       dot.classList.toggle('is-hovering', hovering)
       ring.classList.toggle('is-hovering', hovering)
-      dot.style.opacity = overText ? '0' : ''
+      ring.classList.toggle('is-labelled', Boolean(labelled))
+      if (labelled instanceof HTMLElement && label) label.textContent = labelled.dataset.cursorLabel ?? ''
+      dot.style.opacity = overText || labelled ? '0' : ''
       ring.style.opacity = overText ? '0' : ''
 
       wake()

@@ -11,7 +11,7 @@
 // que se veía se descifra igual (page-decode.js).
 
 import { captureNav, decodeNav } from './nav-decode.js'
-import { captureTexts, preparePageDecode, runPageDecode } from './page-decode.js'
+import { captureTexts, preparePageDecode, reopenMobileMenu, runPageDecode } from './page-decode.js'
 
 const STORAGE_KEY = 'lang-switch'
 
@@ -106,7 +106,9 @@ export function restoreLangSwitch() {
   if (!state) return
   delete window.__langSwitch
 
-  // Primero los textos de antes (la página se ve igual que la que dejas) y después el scroll
+  // Primero el menú del móvil (si estaba abierto) y los textos de antes (la página se ve igual
+  // que la que dejas) y después el scroll
+  reopenMobileMenu(state)
   const jobs = preparePageDecode(state)
   restoreScroll(state)
   syncAmbientAnimations(state.elapsed)

@@ -1,5 +1,6 @@
 <!-- Cursor propio: punto exacto + anillo que lo sigue con retraso (lo activa src/scripts/cursor.js) -->
 <div aria-hidden='true'>
   <div id='cursor-dot' class='cursor-dot'></div>
-  <div id='cursor-ring' class='cursor-ring'></div>
+  <!-- La etiqueta sale al pasar por algo con data-cursor-label (la captura de un proyecto: «Ver») -->
+  <div id='cursor-ring' class='cursor-ring'><span id='cursor-label' class='cursor-label'></span></div>
 </div>

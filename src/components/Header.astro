@@ -99,9 +99,12 @@ const langLabel = `${otherLang?.toUpperCase()}: ${nav.switchLabel}`
       aria-controls='mobile-menu'
       class='peer sr-only'
     />
+    <!-- Con su propio nombre en la transición entre idiomas: si no, el menú abierto (que también
+         lo tiene) se dibujaba encima y la X desaparecía mientras duraba -->
     <label
       for='menu-toggle'
-      class='menu-button glass fixed top-3 right-3 z-40 grid size-11 cursor-pointer place-items-center rounded-full backdrop-blur-xl peer-focus-visible:outline-2 peer-focus-visible:outline-accent'
+      style='--vt: menu-button'
+      class='vt menu-button glass fixed top-3 right-3 z-40 grid size-11 cursor-pointer place-items-center rounded-full backdrop-blur-xl peer-focus-visible:outline-2 peer-focus-visible:outline-accent'
     >
       <span class='burger' aria-hidden='true'><span></span><span></span><span></span></span>
     </label>

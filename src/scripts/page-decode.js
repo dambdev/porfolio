@@ -8,6 +8,7 @@
 // él]. Al llegar, cada texto empieza siendo el de antes (la página nueva se ve igual que la
 // vieja: el fundido del navegador se quita, .lang-decode-text en global.css) y se descifra.
 // Fuera: lo que ya se anima solo (letras del nombre, palabras que rotan) y lo oculto.
+// Con el menú del móvil abierto, también sus textos (sigue abierto en la otra versión).
 
 const GLYPHS = '!<>-_\\/[]{}—=+*^?#01'
 const FRAME = 1000 / 60
@@ -17,7 +18,13 @@ const SPAN = 14
 const MAX_TEXTS = 160
 const SKIP = '.sr-only, .rotator, .char, script, style, noscript, [data-no-decode]'
 
-const roots = () => [document.getElementById('contenido'), document.querySelector('[data-footer]')]
+const roots = () => [
+  document.getElementById('contenido'),
+  document.querySelector('[data-footer]'),
+  document.getElementById('mobile-menu')
+]
+
+const menuOpen = () => Boolean(document.getElementById('menu-toggle')?.checked)
 
 const randomGlyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
 
@@ -39,7 +46,7 @@ export function captureTexts() {
   const texts = []
 
   roots().forEach((root, rootIndex) => {
-    if (!root) return
+    if (!root || (rootIndex === 2 && !menuOpen())) return
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         const parent = node.parentElement
@@ -55,7 +62,18 @@ export function captureTexts() {
     }
   })
 
-  return { texts }
+  return { texts, menuOpen: menuOpen() }
+}
+
+// Al llegar con el menú del móvil abierto en la otra versión: abierto ya, sin animación
+export function reopenMobileMenu(state) {
+  const toggle = document.getElementById('menu-toggle')
+  if (!state.menuOpen || !(toggle instanceof HTMLInputElement)) return
+  const root = document.documentElement
+  root.classList.add('menu-instant')
+  toggle.checked = true
+  void root.offsetWidth
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('menu-instant')))
 }
 
 // Al llegar, antes de colocar el scroll: cada texto vuelve a ser el de antes. Devuelve lo

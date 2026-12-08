@@ -70,6 +70,7 @@ export const UI = {
     projects: {
       kicker: 'Proyecto',
       view: 'Ver proyecto',
+      cursorView: 'Ver',
       code: 'Código',
       tech: 'Tecnologías utilizadas',
       alt: title => `Imagen del proyecto ${title}`,
@@ -179,6 +180,7 @@ export const UI = {
     projects: {
       kicker: 'Project',
       view: 'View project',
+      cursorView: 'View',
       code: 'Code',
       tech: 'Technologies used',
       alt: title => `Screenshot of the ${title} project`,

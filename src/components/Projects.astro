@@ -22,6 +22,12 @@ const IMAGE_SIZES = '(min-width: 1024px) 470px, (min-width: 608px) 564px, calc(1
       const number = String(index + 1).padStart(2, '0')
       const reversed = index % 2 === 1
       const title = pick(project.title, lang)
+      // Con enlace, la captura también lleva al proyecto y el cursor dice «Ver» (cursor.js);
+      // fuera del tabulador: con el teclado ya está el botón «Ver proyecto»
+      const Shot = project.link ? 'a' : 'div'
+      const shotLink = project.link
+        ? { href: project.link, target: '_blank', rel: 'noopener noreferrer', tabindex: '-1', 'data-cursor-label': copy.cursorView }
+        : {}
 
       return (
         <li>
@@ -34,9 +40,10 @@ const IMAGE_SIZES = '(min-width: 1024px) 470px, (min-width: 608px) 564px, calc(1
                 aria-hidden='true'
                 class='absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-tr from-accent-2/50 via-accent-3/30 to-accent/40 opacity-0 blur-2xl transition-opacity duration-700 group-hover:opacity-70'
               />
-              <div
+              <Shot
+                {...shotLink}
                 data-tilt='8'
-                class='glass relative overflow-hidden rounded-2xl p-1.5 shadow-2xl shadow-black/20 backdrop-blur-xl'
+                class='glass relative block overflow-hidden rounded-2xl p-1.5 shadow-2xl shadow-black/20 backdrop-blur-xl'
               >
                 {/* Al aparecer, una cortina de color se recoge y la captura se asienta; al bajar,
                     la captura se mueve un poco dentro de su marco (paralaje: parallax.js; la
@@ -63,7 +70,7 @@ const IMAGE_SIZES = '(min-width: 1024px) 470px, (min-width: 608px) 564px, calc(1
                   )}
                 </div>
                 <span class='tilt-glare' />
-              </div>
+              </Shot>
             </div>
 
             <div data-reveal style='--reveal-delay: 120ms' class='relative'>

@@ -299,6 +299,42 @@ body {
   background: #fff;
 }
 
+/* Con etiqueta (data-cursor-label: las capturas de los proyectos): un círculo del color de
+   acento con el texto, sin el modo de mezcla (que lo volvería ilegible) */
+.cursor-ring.is-labelled {
+  mix-blend-mode: normal;
+}
+
+.cursor-ring.is-labelled::before {
+  transform: scale(2.6);
+  background: var(--accent);
+  border-color: transparent;
+  box-shadow: 0 10px 30px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.cursor-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #0b0b2a;
+  white-space: nowrap;
+  opacity: 0;
+  scale: 0.5;
+  transition:
+    opacity 0.25s,
+    scale 0.45s var(--ease-spring);
+}
+
+.cursor-ring.is-labelled .cursor-label {
+  opacity: 1;
+  scale: 1;
+}
+
 .cursor-dot.is-hovering::before {
   transform: scale(0);
 }
@@ -1025,6 +1061,20 @@ html.lang-decode-text::view-transition-old(root) {
 
 html.lang-decode-text::view-transition-new(root) {
   animation: none;
+}
+
+/* El menú del móvil, igual: sigue abierto y sus textos se descifran */
+html.lang-decode-text::view-transition-old(mobile-menu) {
+  animation: lang-hold 0.15s steps(1, end) both;
+}
+
+html.lang-decode-text::view-transition-new(mobile-menu) {
+  animation: none;
+}
+
+/* Al llegar con el menú abierto, ya está abierto: sin deslizarse ni escalonar los enlaces */
+.menu-instant :is(.mobile-menu, .mobile-link, .menu-backdrop, .menu-button, .burger span) {
+  transition: none !important;
 }
 
 @keyframes lang-hold {
