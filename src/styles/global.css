@@ -934,7 +934,8 @@ html:not(.theme-transition) .vt-text {
 }
 
 .reveal-instant [data-reveal],
-.reveal-instant [data-reveal] * {
+.reveal-instant [data-reveal] *,
+.reveal-instant [data-reveal] *::after {
   transition: none !important;
 }
 
@@ -1012,6 +1013,23 @@ html.lang-decode::view-transition-new(*.nav-text) {
 
   to {
     transform: rotateY(360deg);
+  }
+}
+
+/* El texto de la página también se descifra (page-decode.js): sin fundido entre las dos
+   páginas. La vieja se queda un instante (lo que tarda la nueva en poner los textos de antes)
+   y se quita de golpe: debajo está igual y ahí empieza el descifrado */
+html.lang-decode-text::view-transition-old(root) {
+  animation: lang-hold 0.15s steps(1, end) both;
+}
+
+html.lang-decode-text::view-transition-new(root) {
+  animation: none;
+}
+
+@keyframes lang-hold {
+  to {
+    opacity: 0;
   }
 }
 

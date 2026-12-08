@@ -159,9 +159,11 @@ const jsonLd = {
           sessionStorage.removeItem('lang-switch')
           if (langSwitch?.to === root.lang && Date.now() - langSwitch.time < 10000) {
             root.classList.add('lang-switched', 'reveal-instant')
-            // La barra se descifra al nuevo idioma (src/scripts/nav-decode.js)
-            if (langSwitch.nav?.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-              root.classList.add('lang-decode')
+            // La barra y el texto que se veía se descifran al nuevo idioma
+            // (src/scripts/nav-decode.js y page-decode.js)
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              if (langSwitch.nav?.length) root.classList.add('lang-decode')
+              if (langSwitch.texts?.length) root.classList.add('lang-decode-text')
             }
             window.__langSwitch = langSwitch
           }

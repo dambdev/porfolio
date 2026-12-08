@@ -7,9 +7,11 @@
 // El script inline del <head> (Layout.astro) recoge lo guardado antes de pintar, pone
 // .lang-switched y .reveal-instant y lo deja en window.__langSwitch para restoreLangSwitch().
 // Con los textos de la barra guardados (y movimiento), también .lang-decode: la barra se
-// «descifra» al nuevo idioma (nav-decode.js).
+// «descifra» al nuevo idioma (nav-decode.js); y con los de la página, .lang-decode-text: lo
+// que se veía se descifra igual (page-decode.js).
 
 import { captureNav, decodeNav } from './nav-decode.js'
+import { captureTexts, preparePageDecode, runPageDecode } from './page-decode.js'
 
 const STORAGE_KEY = 'lang-switch'
 
@@ -33,7 +35,8 @@ function capture() {
     atBottom: window.innerHeight + y >= root.scrollHeight - 4,
     elapsed: Number(document.timeline?.currentTime) || 0,
     path: [],
-    ...captureNav()
+    ...captureNav(),
+    ...captureTexts()
   }
 
   const main = document.getElementById('contenido')
@@ -103,9 +106,12 @@ export function restoreLangSwitch() {
   if (!state) return
   delete window.__langSwitch
 
+  // Primero los textos de antes (la página se ve igual que la que dejas) y después el scroll
+  const jobs = preparePageDecode(state)
   restoreScroll(state)
   syncAmbientAnimations(state.elapsed)
   decodeNav(state)
+  runPageDecode(jobs)
 }
 
 export function initLangSwitch() {
