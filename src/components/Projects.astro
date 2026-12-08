@@ -82,7 +82,10 @@ const IMAGE_SIZES = '(min-width: 1024px) 470px, (min-width: 608px) 564px, calc(1
             </div>
 
             <div data-reveal style='--reveal-delay: 120ms' class='relative'>
-              <h3 class='text-3xl font-bold tracking-tight max-lg:hidden sm:text-4xl'>{title}</h3>
+              {/* text-box: la caja del título empieza en lo alto de las mayúsculas, así las letras
+                  quedan a la altura del borde del marco de la captura y no 6 px más abajo (David,
+                  08/12/2026); abajo, los botones ya acaban en su borde */}
+              <h3 class='text-3xl font-bold tracking-tight max-lg:hidden sm:text-4xl lg:[text-box:trim-start_cap_alphabetic]'>{title}</h3>
               <p class='mb-6 text-muted lg:mt-6'>{pick(project.description, lang)}</p>
               {/* Tecnologías solo con su icono, en una fila, como estaban antes del rediseño:
                   con el nombre al lado ocupaban dos filas y los botones quedaban muy por debajo
