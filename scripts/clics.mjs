@@ -35,6 +35,8 @@ for (const name of files) {
     const time = Date.UTC(Number(y), MONTHS[mon], Number(d), Number(hh), Number(mm), Number(ss)) - offset
     if (time < since || BOTS.test(agent)) continue
     const what = decodeURIComponent(query).slice(0, 80)
+    // Las comprobaciones a mano al desplegar (q=prueba:…) no cuentan
+    if (what.startsWith('prueba:')) continue
     const entry = counts.get(what) ?? { clicks: 0, people: new Set() }
     entry.clicks++
     entry.people.add(`${realIp || 'sin-ip'}|${new Date(time).toISOString().slice(0, 10)}`)
