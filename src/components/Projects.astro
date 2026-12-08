@@ -16,7 +16,9 @@ const IMAGE_WIDTHS = [480, 720, 1016]
 const IMAGE_SIZES = '(min-width: 1024px) 470px, (min-width: 608px) 564px, calc(100vw - 44px)'
 ---
 
-<ol class='space-y-28 lg:space-y-40'>
+<!-- lg:pt-12: aire para que el número del primer proyecto no se meta en la raya del título de
+     la sección -->
+<ol class='space-y-28 lg:space-y-40 lg:pt-12'>
   {
     PROJECTS.map((project, index) => {
       const number = String(index + 1).padStart(2, '0')
@@ -78,25 +80,32 @@ const IMAGE_SIZES = '(min-width: 1024px) 470px, (min-width: 608px) 564px, calc(1
             <div data-reveal style='--reveal-delay: 120ms' class='relative'>
               {/* Número de contorno: al bajar va más despacio que el resto y se enciende cuando el
                   proyecto llega al centro de la pantalla (parallax.js, .project-number). Sus cifras
-                  acaban justo encima de «04 — Proyecto», como si este fuera su línea de base: más
-                  abajo se montaba sobre el título (David, 08/12/2026, «no quedan bien
-                  alineados»). En el móvil, más pequeño: entre la captura y el texto solo hay
-                  40 px. */}
+                  acaban con un poco de aire encima de «04 — Proyecto»: más abajo se montaba sobre
+                  el título o «04 — Proyecto» le cruzaba las cifras (David, 08/12/2026, «no
+                  quedan bien alineados», «lo veo raro»). En el móvil, más pequeño: entre la
+                  captura y el texto solo hay 40 px. */}
               <span
                 aria-hidden='true'
                 data-number
-                class='project-number pointer-events-none absolute -top-[3.1rem] -left-1 -z-10 text-[4rem] leading-none font-black tracking-tighter text-transparent select-none [-webkit-text-stroke:1px_var(--glass-border)] lg:-top-[7.5rem] lg:-left-2 lg:text-[10rem]'
+                class='project-number pointer-events-none absolute -top-[3.4rem] -left-1 -z-10 text-[4rem] leading-none font-black tracking-tighter text-transparent select-none [-webkit-text-stroke:1px_var(--glass-border)] lg:-top-[6.8rem] lg:-left-1.5 lg:text-[8rem]'
               >
                 {number}
               </span>
               <span class='font-mono text-sm text-accent'>{number} — {copy.kicker}</span>
               <h3 class='mt-2 text-3xl font-bold tracking-tight sm:text-4xl'>{title}</h3>
               <p class='my-6 text-muted'>{pick(project.description, lang)}</p>
-              <ul class='flex flex-wrap gap-2' aria-label={copy.tech}>
+              {/* Tecnologías solo con su icono, en una fila, como estaban antes del rediseño:
+                  con el nombre al lado ocupaban dos filas y los botones quedaban muy por debajo
+                  de la captura (David, 08/12/2026). El nombre sale al pasar el ratón
+                  (.tech-chip) y lo leen los lectores de pantalla (sr-only). */}
+              <ul class='flex flex-wrap gap-2.5' aria-label={copy.tech}>
                 {project.tags.map(tag => (
-                  <li class='glass inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-[translate,border-color] duration-300 hover:-translate-y-0.5 hover:border-accent/50'>
-                    <tag.icon class='size-4' aria-hidden='true' />
-                    {tag.name}
+                  <li
+                    data-name={tag.name}
+                    class='tech-chip glass grid size-11 place-items-center rounded-xl transition-[translate,border-color] duration-300 hover:-translate-y-0.5 hover:border-accent/50'
+                  >
+                    <tag.icon class='size-6' aria-hidden='true' />
+                    <span class='sr-only'>{tag.name}</span>
                   </li>
                 ))}
               </ul>
