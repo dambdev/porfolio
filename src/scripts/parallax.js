@@ -52,10 +52,11 @@ export function initParallax() {
         target.layer.style.translate = `0 ${(-progress * SHOT_SHIFT).toFixed(2)}%`
       } else if (target.type === 'number') {
         const fromCenter = rect.top + rect.height / 2 - height / 2
-        // Con tope: lejos del centro no se separa más de 80 px de su sitio (24 en el móvil,
-        // donde la captura va justo encima y el número se le montaba)
-        const max = window.innerWidth >= 1024 ? 80 : 24
-        target.layer.style.translate = `0 ${clamp(-fromCenter * NUMBER_LAG, -max, max).toFixed(1)}px`
+        // Solo hacia arriba: mientras el proyecto entra por abajo el número va algo más alto y
+        // se asienta en su sitio al llegar al centro; de ahí no baja (se montaba sobre el título:
+        // David, 08/12/2026). Con tope de 60 px; en el móvil, quieto (la captura va justo encima)
+        const max = window.innerWidth >= 1024 ? 60 : 0
+        target.layer.style.translate = `0 ${clamp(-fromCenter * NUMBER_LAG, -max, 0).toFixed(1)}px`
         target.layer.classList.toggle('is-lit', Math.abs(fromCenter) < height * 0.3)
       } else {
         const shown = clamp((height - rect.top) / rect.height, 0, 1)

@@ -77,11 +77,15 @@ const IMAGE_SIZES = '(min-width: 1024px) 470px, (min-width: 608px) 564px, calc(1
 
             <div data-reveal style='--reveal-delay: 120ms' class='relative'>
               {/* Número de contorno: al bajar va más despacio que el resto y se enciende cuando el
-                  proyecto llega al centro de la pantalla (parallax.js, .project-number) */}
+                  proyecto llega al centro de la pantalla (parallax.js, .project-number). Sus cifras
+                  acaban justo encima de «04 — Proyecto», como si este fuera su línea de base: más
+                  abajo se montaba sobre el título (David, 08/12/2026, «no quedan bien
+                  alineados»). En el móvil, más pequeño: entre la captura y el texto solo hay
+                  40 px. */}
               <span
                 aria-hidden='true'
                 data-number
-                class='project-number pointer-events-none absolute -top-16 -left-2 -z-10 text-[8rem] leading-none font-black tracking-tighter text-transparent select-none [-webkit-text-stroke:1px_var(--glass-border)] lg:-top-20 lg:text-[10rem]'
+                class='project-number pointer-events-none absolute -top-[3.1rem] -left-1 -z-10 text-[4rem] leading-none font-black tracking-tighter text-transparent select-none [-webkit-text-stroke:1px_var(--glass-border)] lg:-top-[7.5rem] lg:-left-2 lg:text-[10rem]'
               >
                 {number}
               </span>
