@@ -7,7 +7,11 @@ export function initHeroTyping() {
   const status = document.getElementById('hero-code-status')
   if (!code) return
 
-  const finish = () => status?.classList.add('is-done')
+  // Al acabar, la barra de estado y el botón «Ejecutar» (hero-run.js)
+  const finish = () => {
+    status?.classList.add('is-done')
+    code.closest('[data-code-card]')?.classList.add('is-typed')
+  }
 
   // Sin efecto si vienes del otro idioma: la tarjeta ya estaba escrita en la otra página
   if (prefersReducedMotion() || document.documentElement.classList.contains('lang-switched')) {

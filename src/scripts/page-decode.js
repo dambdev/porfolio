@@ -28,6 +28,9 @@ const menuOpen = () => Boolean(document.getElementById('menu-toggle')?.checked)
 
 const randomGlyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
 
+// Un texto hecho de caracteres de código, con los espacios en su sitio
+export const scrambledLike = text => [...text].map(char => (/\s/.test(char) ? char : randomGlyph())).join('')
+
 function pathFrom(root, element) {
   const path = []
   for (let node = element; node && node !== root; node = node.parentElement) {
@@ -108,11 +111,12 @@ export function runPageDecode(jobs) {
 
   // Cada letra: cuándo empieza a barajar (la ola, de izquierda a derecha) y cuándo se queda
   // en la nueva. Los espacios de la nueva no se barajan: las palabras conservan su forma.
-  const plans = jobs.map(({ node, from, to }) => {
+  // delay (fotogramas, opcional): cuándo empieza cada texto (la 404 los escalona)
+  const plans = jobs.map(({ node, from, to, delay = 0 }) => {
     const length = Math.max(from.length, to.length)
     const sweep = Math.min(SWEEP, length * 1.5)
     const letters = Array.from({ length }, (_, index) => {
-      const start = Math.floor((index / length) * sweep + Math.random() * 6)
+      const start = delay + Math.floor((index / length) * sweep + Math.random() * 6)
       return { from: from[index] ?? '', to: to[index] ?? '', start, end: start + 6 + Math.floor(Math.random() * SPAN), glyph: '' }
     })
     return { node, letters, done: false }

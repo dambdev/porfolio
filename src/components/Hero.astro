@@ -10,6 +10,8 @@ import { getLang, homePath, t } from '../i18n/ui.js'
 
 const lang = getLang(Astro.currentLocale)
 const { hero } = t(lang)
+// Líneas de la consola del botón «Ejecutar», con el enlace a contacto en su idioma
+const runLines = hero.run.lines.map(line => (line.href ? { ...line, href: homePath(lang, line.href) } : line))
 const [statusMain, statusExtra] = hero.status.split(' · ')
 
 const NAME = 'David Mirás Bellón'
@@ -112,24 +114,44 @@ const CODE = [
       </nav>
     </div>
 
-    <!-- Tarjeta de código decorativa: se escribe sola (src/scripts/hero-typing.js) -->
-    <div class='hero-in relative mx-auto w-full max-w-md' style='--d: 300' aria-hidden='true'>
+    <!--
+      Tarjeta de código decorativa: se escribe sola (src/scripts/hero-typing.js) y, al acabar,
+      sale el botón «Ejecutar»: una consola sube por encima del código y escribe la respuesta,
+      con confeti (src/scripts/hero-run.js; David, 08/12/2026). Lo decorativo va con
+      aria-hidden; el botón y la consola (que se anuncia) no.
+    -->
+    <div class='hero-in relative mx-auto w-full max-w-md' style='--d: 300'>
       <div
+        aria-hidden='true'
         class='absolute -inset-8 -z-10 rounded-[3rem] bg-gradient-to-tr from-accent-2/40 via-accent-3/25 to-accent/30 blur-3xl'
       >
       </div>
       <div class='float'>
         <div
           data-tilt='12'
+          data-code-card
           class='relative overflow-hidden rounded-2xl border border-white/10 bg-[#0b0b26]/90 text-white shadow-2xl shadow-black/40 backdrop-blur-xl'
         >
           <div class='flex items-center gap-2 border-b border-white/10 px-4 py-3'>
-            <span class='size-3 rounded-full bg-[#ff5f57]'></span>
-            <span class='size-3 rounded-full bg-[#febc2e]'></span>
-            <span class='size-3 rounded-full bg-[#28c840]'></span>
-            <span class='ml-3 font-mono text-xs text-white/50'>dambdev.ts</span>
+            <span aria-hidden='true' class='size-3 rounded-full bg-[#ff5f57]'></span>
+            <span aria-hidden='true' class='size-3 rounded-full bg-[#febc2e]'></span>
+            <span aria-hidden='true' class='size-3 rounded-full bg-[#28c840]'></span>
+            <span aria-hidden='true' class='ml-3 font-mono text-xs text-white/50'>dambdev.ts</span>
+            <button
+              type='button'
+              id='hero-run'
+              hidden
+              aria-label={hero.run.label}
+              data-again={hero.run.again}
+              data-again-label={hero.run.againLabel}
+              class='code-run mr-9 ml-auto sm:mr-12'
+            >
+              <span aria-hidden='true' class='code-run-icon'>▶</span>
+              <span class='code-run-text'>{hero.run.button}</span>
+            </button>
           </div>
-          <div class='flex gap-4 p-4 font-mono text-[11px] leading-6 sm:p-5 sm:text-[13px]'>
+          <div class='relative overflow-hidden'>
+          <div aria-hidden='true' class='flex gap-4 p-4 font-mono text-[11px] leading-6 sm:p-5 sm:text-[13px]'>
             <span class='text-right text-white/25 select-none'>
               {CODE.map((_, index) => <span class='block'>{index + 1}</span>)}
             </span>
@@ -137,8 +159,13 @@ const CODE = [
               id='hero-code'
               class='min-w-0 flex-1 overflow-hidden font-mono whitespace-pre'><code>{CODE.map((line, lineIndex) => (<>{line.map(token => typeof token === 'string' ? token : <span class={`tk-${token[0]}`}>{token[1]}</span>)}{lineIndex < CODE.length - 1 && '\n'}</>))}</code></pre>
           </div>
+          <div id='hero-console' class='code-console' data-lines={JSON.stringify(runLines)}>
+            <div data-console-out role='status' aria-live='polite'></div>
+          </div>
+          </div>
           <div
             id='hero-code-status'
+            aria-hidden='true'
             class='code-status flex items-center gap-2 border-t border-white/10 px-4 py-2.5 font-mono text-[11px] text-emerald-300'
           >
             <span class='size-1.5 rounded-full bg-emerald-400'></span>
@@ -153,12 +180,14 @@ const CODE = [
       </div>
 
       <div
+        aria-hidden='true'
         class='float glass absolute -top-5 -right-3 grid size-14 place-items-center rounded-2xl shadow-xl backdrop-blur-xl sm:-right-6'
         style='animation-delay: -2s'
       >
         <ReactIcon class='size-8 text-[#61dafb]' />
       </div>
       <div
+        aria-hidden='true'
         class='float glass absolute right-8 -bottom-7 grid size-14 place-items-center rounded-2xl shadow-xl backdrop-blur-xl'
         style='animation-delay: -4s'
       >

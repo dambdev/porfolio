@@ -63,6 +63,29 @@ import Layout from '../layouts/Layout.astro'
   </main>
 </Layout>
 
+<script>
+  // Al cargar, cada texto de la página se descifra desde caracteres de código, al compás de
+  // su entrada (--d de .hero-in), como el cambio de idioma (David, 08/12/2026)
+  import { prefersReducedMotion } from '../scripts/motion.js'
+  import { runPageDecode, scrambledLike } from '../scripts/page-decode.js'
+
+  const main = document.getElementById('contenido')
+  if (main && !prefersReducedMotion()) {
+    const jobs = []
+    const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node as Text
+      if (!text.data.trim()) continue
+      const entry = text.parentElement?.closest('.hero-in')
+      const ms = Number.parseFloat(entry instanceof HTMLElement ? entry.style.getPropertyValue('--d') : '') || 0
+      const from = scrambledLike(text.data)
+      jobs.push({ node: text, from, to: text.data, delay: Math.round(ms / 16.7) + 6 })
+      text.data = from
+    }
+    runPageDecode(jobs)
+  }
+</script>
+
 <style>
   /* Dos copias del 404 desplazadas que parpadean de vez en cuando (efecto "glitch") */
   .glitch {

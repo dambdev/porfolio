@@ -58,6 +58,20 @@ export const UI = {
       cv: 'Descargar CV',
       cvFile: 'CV-David-Miras-Bellon.pdf',
       status: 'Compilado sin errores · listo para producción',
+      // Botón «Ejecutar» de la tarjeta de código (src/scripts/hero-run.js)
+      run: {
+        button: 'Ejecutar',
+        again: 'Otra vez',
+        label: 'Ejecutar el código de la tarjeta',
+        againLabel: 'Ejecutar otra vez el código de la tarjeta',
+        lines: [
+          { kind: 'cmd', text: '$ node hola.ts' },
+          { kind: 'info', text: '› Compilando…', then: ' hecho en 0,42 s' },
+          { kind: 'ok', text: '✓ David Mirás · Full Stack Developer' },
+          { kind: 'ok', text: '✓ Disponible para tu próximo proyecto', confetti: true },
+          { kind: 'link', text: '→ Escríbeme', href: '#contacto' }
+        ]
+      },
       scroll: 'Desliza',
       scrollLabel: 'Desliza hasta la sección de experiencia'
     },
@@ -168,6 +182,19 @@ export const UI = {
       cv: 'Download CV',
       cvFile: 'CV-David-Miras-Bellon-EN.pdf',
       status: 'Compiled successfully · ready for production',
+      run: {
+        button: 'Run',
+        again: 'Again',
+        label: 'Run the code on the card',
+        againLabel: 'Run the code on the card again',
+        lines: [
+          { kind: 'cmd', text: '$ node hello.ts' },
+          { kind: 'info', text: '› Compiling…', then: ' done in 0.42 s' },
+          { kind: 'ok', text: '✓ David Mirás · Full Stack Developer' },
+          { kind: 'ok', text: '✓ Available for your next project', confetti: true },
+          { kind: 'link', text: '→ Get in touch', href: '#contacto' }
+        ]
+      },
       scroll: 'Scroll',
       scrollLabel: 'Scroll to the experience section'
     },

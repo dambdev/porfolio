@@ -611,6 +611,115 @@ body {
   transform: none;
 }
 
+/* Botón «Ejecutar» de la tarjeta de código y su consola (hero-run.js, 08/12/2026). La tarjeta
+   es siempre oscura: colores fijos, no los del tema. El botón deja sitio a la derecha para el
+   icono de React que flota sobre la esquina (mr-9/mr-12 en Hero.astro) */
+.code-run {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid rgb(16 185 129 / 0.35);
+  border-radius: 9999px;
+  background: rgb(16 185 129 / 0.12);
+  color: #a7f3d0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0;
+  translate: 0 3px;
+  pointer-events: none;
+  transition:
+    opacity 0.5s var(--ease-out-expo),
+    translate 0.5s var(--ease-out-expo),
+    background-color 0.2s;
+}
+
+[data-code-card].is-typed .code-run {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+.code-run:hover {
+  background: rgb(16 185 129 / 0.24);
+}
+
+.code-run:focus-visible {
+  outline: 2px solid #6ee7b7;
+  outline-offset: 2px;
+}
+
+.code-run-icon {
+  font-size: 9px;
+}
+
+.code-run.is-running .code-run-icon {
+  animation: run-pulse 0.8s ease-in-out infinite;
+}
+
+@keyframes run-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* La consola sube por encima de la parte de abajo del código (la tarjeta no cambia de alto) */
+.code-console {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 0.75rem 1.1rem 0.9rem;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  background: #06061a;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.75;
+  translate: 0 101%;
+  transition: translate 0.6s var(--ease-out-expo);
+}
+
+@media (min-width: 640px) {
+  .code-console {
+    font-size: 12px;
+  }
+}
+
+.code-console.is-open {
+  translate: 0 0;
+}
+
+.console-line {
+  display: block;
+  min-height: 1.75em;
+  white-space: pre-wrap;
+}
+
+.console-cmd {
+  color: rgb(255 255 255 / 0.9);
+}
+
+.console-info {
+  color: rgb(255 255 255 / 0.55);
+}
+
+.console-ok {
+  color: #6ee7b7;
+}
+
+.console-link {
+  color: #fde047;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.console-link:focus-visible {
+  outline: 2px solid #fde047;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
 .scroll-hint-wheel {
   animation: scroll-wheel 2s var(--ease-out-expo) infinite;
 }
