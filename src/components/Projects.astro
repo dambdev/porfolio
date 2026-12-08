@@ -16,9 +16,7 @@ const IMAGE_WIDTHS = [480, 720, 1016]
 const IMAGE_SIZES = '(min-width: 1024px) 470px, (min-width: 608px) 564px, calc(100vw - 44px)'
 ---
 
-<!-- lg:pt-12: aire para que el número del primer proyecto no se meta en la raya del título de
-     la sección -->
-<ol class='space-y-28 lg:space-y-40 lg:pt-12'>
+<ol class='space-y-28 lg:space-y-40'>
   {
     PROJECTS.map((project, index) => {
       const number = String(index + 1).padStart(2, '0')
@@ -40,6 +38,10 @@ const IMAGE_SIZES = '(min-width: 1024px) 470px, (min-width: 608px) 564px, calc(1
               data-reveal={reversed ? 'right' : 'left'}
               class:list={['relative', { 'lg:order-2': reversed }]}
             >
+              {/* «01 — Proyecto» encima de la captura (David, 08/12/2026: «poner estos textos
+                  encima de la imagen y eliminar los números grandes»); el texto de al lado
+                  empieza por el título */}
+              <span class='mb-3 block font-mono text-sm text-accent'>{number} — {copy.kicker}</span>
               <div
                 aria-hidden='true'
                 class='absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-tr from-accent-2/50 via-accent-3/30 to-accent/40 opacity-0 blur-2xl transition-opacity duration-700 group-hover:opacity-70'
@@ -78,21 +80,7 @@ const IMAGE_SIZES = '(min-width: 1024px) 470px, (min-width: 608px) 564px, calc(1
             </div>
 
             <div data-reveal style='--reveal-delay: 120ms' class='relative'>
-              {/* Número de contorno: al bajar va más despacio que el resto y se enciende cuando el
-                  proyecto llega al centro de la pantalla (parallax.js, .project-number). Sus cifras
-                  acaban con un poco de aire encima de «04 — Proyecto»: más abajo se montaba sobre
-                  el título o «04 — Proyecto» le cruzaba las cifras (David, 08/12/2026, «no
-                  quedan bien alineados», «lo veo raro»). En el móvil, más pequeño: entre la
-                  captura y el texto solo hay 40 px. */}
-              <span
-                aria-hidden='true'
-                data-number
-                class='project-number pointer-events-none absolute -top-[3.4rem] -left-1 -z-10 text-[4rem] leading-none font-black tracking-tighter text-transparent select-none [-webkit-text-stroke:1px_var(--glass-border)] lg:-top-[6.8rem] lg:-left-1.5 lg:text-[8rem]'
-              >
-                {number}
-              </span>
-              <span class='font-mono text-sm text-accent'>{number} — {copy.kicker}</span>
-              <h3 class='mt-2 text-3xl font-bold tracking-tight sm:text-4xl'>{title}</h3>
+              <h3 class='text-3xl font-bold tracking-tight sm:text-4xl'>{title}</h3>
               <p class='my-6 text-muted'>{pick(project.description, lang)}</p>
               {/* Tecnologías solo con su icono, en una fila, como estaban antes del rediseño:
                   con el nombre al lado ocupaban dos filas y los botones quedaban muy por debajo

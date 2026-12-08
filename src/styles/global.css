@@ -522,18 +522,6 @@ body {
   translate: -50% 0;
 }
 
-/* Números de contorno de los proyectos: se encienden al pasar por el centro (parallax.js) */
-.project-number {
-  transition:
-    -webkit-text-stroke-color 0.8s var(--ease-out-expo),
-    filter 0.8s var(--ease-out-expo);
-}
-
-.project-number.is-lit {
-  -webkit-text-stroke-color: color-mix(in srgb, var(--accent) 70%, transparent);
-  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent) 35%, transparent));
-}
-
 /* Pie con telón (Footer.astro, parallax.js): las letras del «dambdev» suben una a una */
 .footer-word {
   overflow: clip;
