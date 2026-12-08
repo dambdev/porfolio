@@ -166,6 +166,8 @@ const jsonLd = {
               if (langSwitch.texts?.length) root.classList.add('lang-decode-text')
             }
             window.__langSwitch = langSwitch
+            // El cursor propio sigue donde estaba (src/scripts/cursor.js)
+            if (langSwitch.pointer) window.__cursorStart = langSwitch.pointer
           }
         } catch {}
 

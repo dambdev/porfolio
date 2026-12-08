@@ -19,10 +19,20 @@ export function initCursor() {
 
   document.documentElement.classList.add('has-cursor')
 
-  const mouse = { x: innerWidth / 2, y: innerHeight / 2 }
+  // Dónde está el ratón: lo lee lang-switch.js al cambiar de idioma para que en la otra
+  // versión el cursor siga ahí (window.__cursorStart, del script del <head>). Sin eso, el
+  // anillo y el halo salían del centro de la pantalla y viajaban hasta el ratón (David,
+  // 08/12/2026: «da un salto al centro y vuelve»)
+  const start = window.__cursorStart
+  delete window.__cursorStart
+  const mouse = start ? { x: start.x, y: start.y } : { x: innerWidth / 2, y: innerHeight / 2 }
   const ringPos = { ...mouse }
   const glowPos = { ...mouse }
+  window.__cursor = mouse
   let visible = false
+  // Hasta el primer movimiento no se sabe dónde está el ratón: entonces el anillo y el halo
+  // aparecen ya en él, sin venir desde el centro
+  let placed = Boolean(start)
   let frame = 0
 
   const setVisible = value => {
@@ -55,6 +65,11 @@ export function initCursor() {
       if (event.pointerType !== 'mouse') return
       mouse.x = event.clientX
       mouse.y = event.clientY
+      if (!placed) {
+        placed = true
+        Object.assign(ringPos, mouse)
+        Object.assign(glowPos, mouse)
+      }
       if (!visible) setVisible(true)
 
       const target = event.target instanceof Element ? event.target : null
@@ -72,6 +87,19 @@ export function initCursor() {
     },
     { passive: true }
   )
+
+  // Vienes del otro idioma: el cursor, ya visible donde estaba (sin fundido: en la página
+  // de antes se veía)
+  if (start) {
+    const pieces = [dot, ring, glow].filter(Boolean)
+    pieces.forEach(el => {
+      el.style.transition = 'none'
+      el.style.transform = `translate3d(${mouse.x}px, ${mouse.y}px, 0)`
+    })
+    setVisible(true)
+    wake()
+    requestAnimationFrame(() => requestAnimationFrame(() => pieces.forEach(el => (el.style.transition = ''))))
+  }
 
   document.documentElement.addEventListener('pointerleave', () => setVisible(false))
   window.addEventListener('pointerdown', () => ring.classList.add('is-pressed'))

@@ -35,6 +35,8 @@ function capture() {
     atBottom: window.innerHeight + y >= root.scrollHeight - 4,
     elapsed: Number(document.timeline?.currentTime) || 0,
     path: [],
+    // Dónde está el cursor propio (cursor.js), para que en la otra versión siga ahí
+    pointer: window.__cursor ? { x: window.__cursor.x, y: window.__cursor.y } : null,
     ...captureNav(),
     ...captureTexts()
   }
