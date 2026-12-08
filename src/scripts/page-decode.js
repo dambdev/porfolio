@@ -109,6 +109,15 @@ export function runPageDecode(jobs) {
     return
   }
 
+  // Mientras se descifra, para los lectores de pantalla la zona está «ocupada»: esperan y
+  // leen el texto ya en su sitio, no los caracteres sueltos
+  const busy = new Set(jobs.map(({ node }) => node.parentElement?.closest('main, footer, nav, [data-footer]')).filter(Boolean))
+  busy.forEach(element => element.setAttribute('aria-busy', 'true'))
+  const done = () => {
+    busy.forEach(element => element.removeAttribute('aria-busy'))
+    root.classList.remove('lang-decode-text')
+  }
+
   // Cada letra: cuándo empieza a barajar (la ola, de izquierda a derecha) y cuándo se queda
   // en la nueva. Los espacios de la nueva no se barajan: las palabras conservan su forma.
   // delay (fotogramas, opcional): cuándo empieza cada texto (la 404 los escalona)
@@ -155,7 +164,7 @@ export function runPageDecode(jobs) {
     }
 
     if (pending) requestAnimationFrame(tick)
-    else root.classList.remove('lang-decode-text')
+    else done()
   }
   requestAnimationFrame(tick)
 }

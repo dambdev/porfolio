@@ -548,8 +548,57 @@ body {
 .rotator-track {
   display: flex;
   flex-direction: column;
-  animation: word-rotate 12.5s var(--ease-out-expo) infinite;
+  /* Tres vueltas y se queda en la primera palabra (la última de la pista es la primera
+     repetida); con el ratón encima, quieta. Lo que se mueve solo tiene que poder pararse
+     (WCAG 2.2.2; David, 08/12/2026) */
+  animation: word-rotate 12.5s var(--ease-out-expo) 3 forwards;
   animation-delay: 1.8s;
+}
+
+.rotator:hover .rotator-track {
+  animation-play-state: paused;
+}
+
+/* Botón para parar y seguir las cintas de tecnologías (Skills.astro) */
+.marquee-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 9999px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.marquee-toggle:hover {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.marquee-toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Pausa: dos rayas; parado: triángulo de seguir */
+.marquee-toggle-icon {
+  width: 0.55rem;
+  height: 0.65rem;
+  border-inline: 2px solid currentColor;
+}
+
+.marquee-toggle[aria-pressed='true'] .marquee-toggle-icon {
+  width: 0;
+  height: 0;
+  border-block: 0.33rem solid transparent;
+  border-inline: 0.55rem solid currentColor;
+  border-inline-end-width: 0;
 }
 
 .rotator-track > span {
@@ -849,7 +898,8 @@ body {
   mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
 }
 
-.marquee:hover .marquee-track {
+.marquee:hover .marquee-track,
+.skills-marquees.is-paused .marquee-track {
   animation-play-state: paused;
 }
 

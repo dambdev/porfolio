@@ -99,15 +99,15 @@ const CODE = [
       </p>
 
       <nav class='hero-in flex flex-wrap gap-3' style='--d: 550' aria-label={hero.links}>
-        <SocialPill href={homePath(lang, '#contacto')} variant='primary'>
+        <SocialPill href={homePath(lang, '#contacto')} variant='primary' data-track='contacto:inicio'>
           <MailIcon class='size-4' aria-hidden='true' />
           {hero.contact}
         </SocialPill>
-        <SocialPill href='https://linkedin.com/in/dambdev' target='_blank'>
+        <SocialPill href='https://linkedin.com/in/dambdev' target='_blank' data-track='linkedin:inicio'>
           <LinkedInIcon class='size-4' aria-hidden='true' />
           LinkedIn
         </SocialPill>
-        <SocialPill href={`/${hero.cvFile}`} download={hero.cvFile}>
+        <SocialPill href={`/${hero.cvFile}`} download={hero.cvFile} data-track={`cv:inicio-${lang}`}>
           <CVIcon class='size-4' aria-hidden='true' />
           {hero.cv}
         </SocialPill>

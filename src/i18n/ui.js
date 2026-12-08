@@ -106,7 +106,9 @@ export const UI = {
       ],
       imageAlt: 'Logo de dambdev',
       skills: 'Tecnologías con las que trabajo',
-      skillsRow: n => `Habilidades: fila ${n}`
+      skillsRow: n => `Habilidades: fila ${n}`,
+      marqueePause: 'Parar la cinta',
+      marqueePlay: 'Reanudar la cinta'
     },
     contact: {
       name: 'Nombre',
@@ -229,7 +231,9 @@ export const UI = {
       ],
       imageAlt: 'dambdev logo',
       skills: 'Technologies I work with',
-      skillsRow: n => `Skills: row ${n}`
+      skillsRow: n => `Skills: row ${n}`,
+      marqueePause: 'Pause the ribbon',
+      marqueePlay: 'Resume the ribbon'
     },
     contact: {
       name: 'Name',

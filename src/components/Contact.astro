@@ -93,6 +93,7 @@ const CHANNELS = [
           <li>
             <a
               href={channel.href}
+              data-track={`contacto:${channel.href.startsWith('mailto:') ? 'email' : channel.href.startsWith('tel:') ? 'telefono' : channel.href.includes('linkedin') ? 'linkedin' : 'github'}`}
               data-spotlight
               class='glass group flex items-center gap-4 rounded-2xl p-4 transition-[border-color,translate] duration-300 hover:translate-x-1 hover:border-accent/50'
               {...(channel.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}

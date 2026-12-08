@@ -2,6 +2,7 @@ import { burst } from './confetti.js'
 import { prefersReducedMotion } from './motion.js'
 import { themeToggle } from './theme-toggle.js'
 import { toast } from './toast.js'
+import { track } from './track.js'
 
 // Paleta de comandos: <dialog> modal con un buscador (combobox) y una lista de opciones.
 // El HTML está en src/components/CommandPalette.astro.
@@ -131,6 +132,7 @@ export function initCommandPalette() {
 
     download(element) {
       close()
+      track(`cv:paleta`)
       const link = document.createElement('a')
       link.href = element.dataset.href ?? '/'
       link.download = element.dataset.file ?? ''
@@ -152,6 +154,7 @@ export function initCommandPalette() {
 
     open(element) {
       close()
+      track(`${element.id.replace(/^palette-/, '')}:paleta`)
       window.open(element.dataset.href, '_blank', 'noopener,noreferrer')
     },
 

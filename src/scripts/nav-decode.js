@@ -108,7 +108,13 @@ export function decodeNav(state) {
   const button = document.querySelector('#desktop-nav [data-lang-switch]')
   if (button instanceof HTMLElement) flipCoin(button, state.langLabel)
 
-  Promise.all(jobs).then(() => root.classList.remove('lang-decode'))
+  // Para los lectores de pantalla, la barra está «ocupada» mientras se descifra
+  const nav = document.getElementById('desktop-nav')
+  nav?.setAttribute('aria-busy', 'true')
+  Promise.all(jobs).then(() => {
+    nav?.removeAttribute('aria-busy')
+    root.classList.remove('lang-decode')
+  })
 }
 
 // Lo que hay que guardar al pulsar: el texto de cada enlace y el del botón del idioma

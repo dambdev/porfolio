@@ -5,7 +5,12 @@ import { t } from '../i18n/ui.js'
 const { about } = t(Astro.currentLocale)
 ---
 
-<div class='relative left-1/2 w-screen -translate-x-1/2 space-y-4 px-4' data-reveal>
+<!--
+  Las cintas se paran con el ratón encima, tocándolas (móvil) o con el botón de debajo, que
+  también vale con el teclado (David, 08/12/2026: lo que se mueve solo tiene que poder pararse;
+  WCAG 2.2.2). Con «reducir movimiento» no se mueven y el botón no sale.
+-->
+<div class='skills-marquees relative left-1/2 w-screen -translate-x-1/2 space-y-4 px-4' data-reveal>
   <h3 class='mb-8 text-center font-mono text-sm tracking-widest text-muted uppercase'>
     {about.skills}
   </h3>
@@ -25,6 +30,20 @@ const { about } = t(Astro.currentLocale)
       </div>
     ))
   }
+  <div class='flex justify-center pt-2'>
+    <button
+      type='button'
+      hidden
+      data-marquee-toggle
+      aria-pressed='false'
+      class='marquee-toggle'
+      data-pause={about.marqueePause}
+      data-play={about.marqueePlay}
+    >
+      <span aria-hidden='true' class='marquee-toggle-icon'></span>
+      <span class='marquee-toggle-text'>{about.marqueePause}</span>
+    </button>
+  </div>
 </div>
 
 <script>
@@ -48,5 +67,24 @@ const { about } = t(Astro.currentLocale)
       track.style.setProperty('--duration', `${list.children.length * copies * 3.2}s`)
       track.classList.add('is-ready')
     })
+
+    // Parar y seguir: el botón (también con el teclado) o un toque en las cintas
+    const box = document.querySelector<HTMLElement>('.skills-marquees')
+    const toggle = box?.querySelector<HTMLButtonElement>('[data-marquee-toggle]')
+    const text = toggle?.querySelector('.marquee-toggle-text')
+    if (box && toggle && text) {
+      toggle.hidden = false
+      const set = (paused: boolean) => {
+        box.classList.toggle('is-paused', paused)
+        toggle.setAttribute('aria-pressed', String(paused))
+        text.textContent = (paused ? toggle.dataset.play : toggle.dataset.pause) ?? ''
+      }
+      toggle.addEventListener('click', () => set(!box.classList.contains('is-paused')))
+      box.querySelectorAll('.marquee').forEach(row =>
+        row.addEventListener('pointerup', event => {
+          if ((event as PointerEvent).pointerType !== 'mouse') set(!box.classList.contains('is-paused'))
+        })
+      )
+    }
   }
 </script>
