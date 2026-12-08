@@ -19,7 +19,6 @@ const IMAGE_SIZES = '(min-width: 1024px) 470px, (min-width: 608px) 564px, calc(1
 <ol class='space-y-28 lg:space-y-40'>
   {
     PROJECTS.map((project, index) => {
-      const number = String(index + 1).padStart(2, '0')
       const reversed = index % 2 === 1
       const title = pick(project.title, lang)
       // Para contar los clics (track.js): el nombre del proyecto en minúsculas y con guiones
@@ -38,10 +37,6 @@ const IMAGE_SIZES = '(min-width: 1024px) 470px, (min-width: 608px) 564px, calc(1
               data-reveal={reversed ? 'right' : 'left'}
               class:list={['relative', { 'lg:order-2': reversed }]}
             >
-              {/* «01 — Proyecto» encima de la captura (David, 08/12/2026: «poner estos textos
-                  encima de la imagen y eliminar los números grandes»); el texto de al lado
-                  empieza por el título */}
-              <span class='mb-3 block font-mono text-sm text-accent'>{number} — {copy.kicker}</span>
               <div
                 aria-hidden='true'
                 class='absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-tr from-accent-2/50 via-accent-3/30 to-accent/40 opacity-0 blur-2xl transition-opacity duration-700 group-hover:opacity-70'

@@ -82,7 +82,6 @@ export const UI = {
       contact: 'Contáctame'
     },
     projects: {
-      kicker: 'Proyecto',
       view: 'Ver proyecto',
       cursorView: 'Ver',
       code: 'Código',
@@ -207,7 +206,6 @@ export const UI = {
       contact: 'Get in touch'
     },
     projects: {
-      kicker: 'Project',
       view: 'View project',
       cursorView: 'View',
       code: 'Code',
