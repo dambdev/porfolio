@@ -32,11 +32,18 @@ const IMAGE_SIZES = '(min-width: 1024px) 470px, (min-width: 608px) 564px, calc(1
 
       return (
         <li>
-          <article class='group grid items-center gap-10 lg:grid-cols-2 lg:gap-14'>
+          {/* En el ordenador, la captura mide de alto lo mismo que el texto de al lado (como
+              antes del rediseño; David, 08/12/2026): la fila se estira y la captura se recorta
+              para llenar su marco, vista desde arriba. En el móvil, a 16:9 como siempre. */}
+          <article class='group grid items-center gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-14'>
             <div
               data-reveal={reversed ? 'right' : 'left'}
-              class:list={['relative', { 'lg:order-2': reversed }]}
+              class:list={['relative lg:flex lg:flex-col', { 'lg:order-2': reversed }]}
             >
+              {/* En el móvil el título va antes de la captura, como antes del rediseño (David,
+                  08/12/2026); en el ordenador va en la columna del texto. Solo se ve uno de los
+                  dos (el otro, display: none, tampoco lo leen los lectores de pantalla). */}
+              <h3 class='mb-5 text-3xl font-bold tracking-tight sm:text-4xl lg:hidden'>{title}</h3>
               <div
                 aria-hidden='true'
                 class='absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-tr from-accent-2/50 via-accent-3/30 to-accent/40 opacity-0 blur-2xl transition-opacity duration-700 group-hover:opacity-70'
@@ -44,18 +51,18 @@ const IMAGE_SIZES = '(min-width: 1024px) 470px, (min-width: 608px) 564px, calc(1
               <Shot
                 {...shotLink}
                 data-tilt='8'
-                class='glass relative block overflow-hidden rounded-2xl p-1.5 shadow-2xl shadow-black/20 backdrop-blur-xl'
+                class='glass relative block overflow-hidden rounded-2xl p-1.5 shadow-2xl shadow-black/20 backdrop-blur-xl lg:flex lg:flex-1 lg:flex-col'
               >
                 {/* Al aparecer, una cortina de color se recoge y la captura se asienta; al bajar,
                     la captura se mueve un poco dentro de su marco (paralaje: parallax.js; la
                     capa mide un 12 % más de alto). Las dibujadas (art), sin paralaje. */}
-                <div class='project-shot relative overflow-hidden rounded-xl'>
+                <div class='project-shot relative overflow-hidden rounded-xl lg:min-h-[17rem] lg:flex-1'>
                   {project.art ? (
-                    <div class='project-settle'>
-                      <project.art class='aspect-video w-full transition-transform duration-[1.2s] ease-out-expo group-hover:scale-105' />
+                    <div class='project-settle lg:absolute lg:inset-0'>
+                      <project.art class='aspect-video w-full transition-transform duration-[1.2s] ease-out-expo group-hover:scale-105 lg:aspect-auto lg:h-full' />
                     </div>
                   ) : (
-                    <div class='aspect-video'>
+                    <div class='aspect-video lg:absolute lg:inset-0 lg:aspect-auto'>
                       <div data-parallax class='project-settle absolute inset-x-0 -inset-y-[6%]'>
                         <Image
                           src={project.image}
@@ -75,8 +82,8 @@ const IMAGE_SIZES = '(min-width: 1024px) 470px, (min-width: 608px) 564px, calc(1
             </div>
 
             <div data-reveal style='--reveal-delay: 120ms' class='relative'>
-              <h3 class='text-3xl font-bold tracking-tight sm:text-4xl'>{title}</h3>
-              <p class='my-6 text-muted'>{pick(project.description, lang)}</p>
+              <h3 class='text-3xl font-bold tracking-tight max-lg:hidden sm:text-4xl'>{title}</h3>
+              <p class='mb-6 text-muted lg:mt-6'>{pick(project.description, lang)}</p>
               {/* Tecnologías solo con su icono, en una fila, como estaban antes del rediseño:
                   con el nombre al lado ocupaban dos filas y los botones quedaban muy por debajo
                   de la captura (David, 08/12/2026). El nombre sale al pasar el ratón

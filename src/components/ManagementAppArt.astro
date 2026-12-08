@@ -21,8 +21,12 @@ const CARD_Y = [138, 204, 270]
 const QR = ['11101', '10011', '01110', '11010', '10111']
 ---
 
+<!-- xMidYMin meet: en un marco más alto que 16:9 (el del ordenador mide lo que el texto de al
+     lado) el dibujo va arriba a todo lo ancho y el fondo, que se sale del viewBox, llena lo que
+     sobra por debajo -->
 <svg
   viewBox='0 0 800 450'
+  preserveAspectRatio='xMidYMin meet'
   role='img'
   aria-label={art.label}
   class:list={['management-art', className]}
@@ -46,8 +50,8 @@ const QR = ['11101', '10011', '01110', '11010', '10111']
     </clipPath>
   </defs>
 
-  <rect width='800' height='450' class='ma-bg'></rect>
-  <rect width='800' height='450' fill='url(#ma-dots)'></rect>
+  <rect x='-400' y='-200' width='1600' height='1100' class='ma-bg'></rect>
+  <rect x='-400' y='-200' width='1600' height='1100' fill='url(#ma-dots)'></rect>
 
   <!-- Barra superior de la ventana -->
   <rect width='800' height='44' class='ma-panel'></rect>
