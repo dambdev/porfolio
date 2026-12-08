@@ -1,10 +1,30 @@
-<h2 data-reveal class='mb-14 flex items-center gap-x-4 text-3xl font-semibold tracking-tight sm:text-4xl'>
+---
+// Título de sección que «se dibuja» al aparecer (David, 08/12/2026): el icono salta, cada
+// palabra sube desde detrás de una línea, una tras otra, y la raya de al lado crece de
+// izquierda a derecha (global.css, [data-reveal='title']). El texto llega como texto plano
+// desde Home.astro: se parte por espacios.
+const html = (await Astro.slots.render('default')).trim()
+const words = html.split(/\s+/)
+---
+
+<h2 data-reveal='title' class='mb-14 flex items-center gap-x-4 text-3xl font-semibold tracking-tight sm:text-4xl'>
   <span
-    class='glass grid size-12 shrink-0 place-items-center rounded-2xl text-accent shadow-lg shadow-accent/25'
+    class='title-icon glass grid size-12 shrink-0 place-items-center rounded-2xl text-accent shadow-lg shadow-accent/25'
   >
     <slot name='icon' />
   </span>
-  <span><slot /></span>
+  <span>
+    {
+      words.map((word, index) => (
+        <>
+          <span class='title-word'>
+            <span style={`--w: ${index}`} set:html={word} />
+          </span>
+          {index < words.length - 1 && ' '}
+        </>
+      ))
+    }
+  </span>
   <span
     aria-hidden='true'
     class='title-line hidden h-px flex-1 bg-gradient-to-r from-accent/70 via-accent-2/30 to-transparent sm:block'

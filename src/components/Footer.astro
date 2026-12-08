@@ -10,14 +10,22 @@ const lang = getLang(Astro.currentLocale)
 const { footer } = t(lang)
 
 const year = new Date().getFullYear()
+const WORD = 'dambdev'
 ---
 
-<footer class='relative mt-32 overflow-hidden lg:mt-44'>
+<!--
+  Pie con «telón» (David, 08/12/2026): al llegar al final, lo de dentro va más despacio que la
+  página y el borde de arriba lo va descubriendo, como si la página se levantara y el pie
+  estuviera detrás (parallax.js; el fondo de la web es fijo y transparente, así que la página
+  no puede taparlo de verdad). Las letras del «dambdev» gigante suben una a una al aparecer.
+-->
+<footer data-footer class='relative mt-32 overflow-hidden lg:mt-44'>
   <span
     aria-hidden='true'
     class='absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/60 to-transparent'
   ></span>
 
+  <div data-footer-inner>
   <div
     class='mx-auto flex max-w-5xl flex-col items-center gap-6 px-4 pt-10 text-sm lg:flex-row lg:justify-between'
   >
@@ -72,10 +80,21 @@ const year = new Date().getFullYear()
     </a>
   </div>
 
+  <!-- Cada letra lleva su degradado (con el del párrafo, al moverse, se descolocaba) -->
   <p
     aria-hidden='true'
-    class='mt-6 -mb-[0.2em] bg-gradient-to-b from-ink/15 to-transparent bg-clip-text text-center text-[22vw] leading-none font-black tracking-tighter text-transparent select-none'
+    class='footer-word mt-6 -mb-[0.2em] text-center text-[22vw] leading-none font-black tracking-tighter select-none'
   >
-    dambdev
+    {
+      [...WORD].map((letter, index) => (
+        <span
+          class='footer-letter bg-gradient-to-b from-ink/15 to-transparent bg-clip-text text-transparent'
+          style={`--l: ${index}`}
+        >
+          {letter}
+        </span>
+      ))
+    }
   </p>
+  </div>
 </footer>

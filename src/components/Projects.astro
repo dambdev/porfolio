@@ -38,19 +38,28 @@ const IMAGE_SIZES = '(min-width: 1024px) 470px, (min-width: 608px) 564px, calc(1
                 data-tilt='8'
                 class='glass relative overflow-hidden rounded-2xl p-1.5 shadow-2xl shadow-black/20 backdrop-blur-xl'
               >
-                <div class='overflow-hidden rounded-xl'>
+                {/* Al aparecer, una cortina de color se recoge y la captura se asienta; al bajar,
+                    la captura se mueve un poco dentro de su marco (paralaje: parallax.js; la
+                    capa mide un 12 % más de alto). Las dibujadas (art), sin paralaje. */}
+                <div class='project-shot relative overflow-hidden rounded-xl'>
                   {project.art ? (
-                    <project.art class='aspect-video w-full transition-transform duration-[1.2s] ease-out-expo group-hover:scale-105' />
+                    <div class='project-settle'>
+                      <project.art class='aspect-video w-full transition-transform duration-[1.2s] ease-out-expo group-hover:scale-105' />
+                    </div>
                   ) : (
-                    <Image
-                      src={project.image}
-                      alt={copy.alt(title)}
-                      widths={IMAGE_WIDTHS}
-                      sizes={IMAGE_SIZES}
-                      class='aspect-video w-full object-cover object-top transition-transform duration-[1.2s] ease-out-expo group-hover:scale-105'
-                      loading='lazy'
-                      decoding='async'
-                    />
+                    <div class='aspect-video'>
+                      <div data-parallax class='project-settle absolute inset-x-0 -inset-y-[6%]'>
+                        <Image
+                          src={project.image}
+                          alt={copy.alt(title)}
+                          widths={IMAGE_WIDTHS}
+                          sizes={IMAGE_SIZES}
+                          class='h-full w-full object-cover object-top transition-transform duration-[1.2s] ease-out-expo group-hover:scale-105'
+                          loading='lazy'
+                          decoding='async'
+                        />
+                      </div>
+                    </div>
                   )}
                 </div>
                 <span class='tilt-glare' />
@@ -58,9 +67,12 @@ const IMAGE_SIZES = '(min-width: 1024px) 470px, (min-width: 608px) 564px, calc(1
             </div>
 
             <div data-reveal style='--reveal-delay: 120ms' class='relative'>
+              {/* Número de contorno: al bajar va más despacio que el resto y se enciende cuando el
+                  proyecto llega al centro de la pantalla (parallax.js, .project-number) */}
               <span
                 aria-hidden='true'
-                class='pointer-events-none absolute -top-16 -left-2 -z-10 text-[8rem] leading-none font-black tracking-tighter text-transparent select-none [-webkit-text-stroke:1px_var(--glass-border)] lg:-top-20 lg:text-[10rem]'
+                data-number
+                class='project-number pointer-events-none absolute -top-16 -left-2 -z-10 text-[8rem] leading-none font-black tracking-tighter text-transparent select-none [-webkit-text-stroke:1px_var(--glass-border)] lg:-top-20 lg:text-[10rem]'
               >
                 {number}
               </span>

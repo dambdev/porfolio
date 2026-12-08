@@ -159,6 +159,10 @@ const jsonLd = {
           sessionStorage.removeItem('lang-switch')
           if (langSwitch?.to === root.lang && Date.now() - langSwitch.time < 10000) {
             root.classList.add('lang-switched', 'reveal-instant')
+            // La barra se descifra al nuevo idioma (src/scripts/nav-decode.js)
+            if (langSwitch.nav?.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              root.classList.add('lang-decode')
+            }
             window.__langSwitch = langSwitch
           }
         } catch {}
@@ -198,6 +202,7 @@ const jsonLd = {
       import { initCursor } from '../scripts/cursor.js'
       import { initHeroTyping } from '../scripts/hero-typing.js'
       import { initInteractions } from '../scripts/interactions.js'
+      import { initParallax } from '../scripts/parallax.js'
       import { initReveal } from '../scripts/reveal.js'
       import { initScrollEffects } from '../scripts/timeline.js'
 
@@ -205,6 +210,7 @@ const jsonLd = {
 
       initReveal()
       initScrollEffects()
+      initParallax()
       initCursor()
       initInteractions()
       initHeroTyping()
