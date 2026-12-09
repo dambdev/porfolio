@@ -1,5 +1,7 @@
-# build output
+# build output (.dist-next y .dist-old solo existen mientras corre scripts/build.mjs)
 dist/
+.dist-next/
+.dist-old/
 
 # generated types
 .astro/

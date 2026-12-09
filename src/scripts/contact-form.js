@@ -2,10 +2,12 @@ import { toast } from './toast.js'
 import { burst } from './confetti.js'
 
 export function initContactForm() {
-  const formUrl = import.meta.env.PUBLIC_FORM_URL
   const form = document.getElementById('contactForm')
 
   if (!form) return
+
+  // La misma URL que usa el formulario sin JS (action, en Contact.astro)
+  const formUrl = form.getAttribute('action')
 
   form.addEventListener('submit', async event => {
     event.preventDefault()

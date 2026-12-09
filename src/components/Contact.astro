@@ -33,8 +33,14 @@ const CHANNELS = [
 
 <!-- En escritorio las dos columnas miden lo mismo: el mensaje crece hasta igualar la lista -->
 <div class='grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-14'>
+  <!-- Con JS se envía por fetch (src/scripts/contact-form.js, que lee la URL de action). Sin
+       JS (no ha cargado, CSP…) Formspree lo recibe como un envío normal; sin method ni action
+       era un GET a esta misma página con nombre, email y mensaje en la URL y en el registro
+       de nginx, y el mensaje no llegaba a ningún sitio. -->
   <form
     id='contactForm'
+    method='post'
+    action={import.meta.env.PUBLIC_FORM_URL}
     data-msg-loading={contact.loading}
     data-msg-success={contact.success}
     data-msg-error={contact.error}
