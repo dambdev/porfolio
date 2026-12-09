@@ -1,9 +1,11 @@
 ---
 import profileImage from '../assets/images/dambdev.webp'
 import Skills from './Skills.astro'
+import { yearsOfExperience } from '../constants/experience.js'
 import { t } from '../i18n/ui.js'
 
 const { about } = t(Astro.currentLocale)
+const paragraphs = about.paragraphs(yearsOfExperience())
 const personalImageAlt = about.imageAlt
 ---
 
@@ -12,7 +14,7 @@ const personalImageAlt = about.imageAlt
     data-reveal
     class='order-2 space-y-4 text-lg text-muted lg:order-1 [&_strong]:font-semibold [&_strong]:text-accent'
   >
-    {about.paragraphs.map(paragraph => <p set:html={paragraph} />)}
+    {paragraphs.map(paragraph => <p set:html={paragraph} />)}
   </div>
 
   <div data-reveal='scale' class='order-1 justify-self-center lg:order-2'>

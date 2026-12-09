@@ -96,8 +96,9 @@ export const UI = {
       }
     },
     about: {
-      paragraphs: [
-        'Soy desarrollador Full Stack con <strong>más de 2 años de experiencia</strong> creando aplicaciones web, desde la primera idea hasta el servidor en producción.',
+      // years: años de experiencia, calculados en src/constants/experience.js
+      paragraphs: years => [
+        `Soy desarrollador Full Stack con <strong>más de ${years === 1 ? 'un año' : `${years} años`} de experiencia</strong> creando aplicaciones web, desde la primera idea hasta el servidor en producción.`,
         'Hoy trabajo en <strong>Talleres Primocar</strong>, donde desarrollo la app con la que el taller lleva su día a día (órdenes de trabajo, facturación con VeriFactu, OCR, WhatsApp, passkeys) y también su web pública.',
         'Mi especialidad es <strong>React, Next.js y Astro</strong> en el frontend y <strong>Node.js con bases de datos SQL</strong> en el backend.',
         'También despliego y mantengo lo que construyo: servidores con Nginx, seguridad y, sobre todo, <strong>rendimiento web</strong>, que es lo que más disfruto optimizando.',
@@ -228,8 +229,8 @@ export const UI = {
       }
     },
     about: {
-      paragraphs: [
-        "I'm a Full Stack developer with <strong>over 2 years of experience</strong> building web applications, from the first idea to the production server.",
+      paragraphs: years => [
+        `I'm a Full Stack developer with <strong>over ${years === 1 ? 'a year' : `${years} years`} of experience</strong> building web applications, from the first idea to the production server.`,
         'I currently work at <strong>Talleres Primocar</strong>, where I build the app the workshop runs its day-to-day on (work orders, VeriFactu invoicing, OCR, WhatsApp, passkeys) as well as its public website.',
         'My specialty is <strong>React, Next.js and Astro</strong> on the frontend and <strong>Node.js with SQL databases</strong> on the backend.',
         'I also deploy and maintain what I build: Nginx servers, security and, above all, <strong>web performance</strong>, which is what I enjoy optimizing most.',

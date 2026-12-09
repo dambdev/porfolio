@@ -1,3 +1,16 @@
+// Desde cuándo cuentan los años de experiencia de «Sobre mí» (src/i18n/ui.js): la experiencia
+// más antigua de la lista de abajo, las prácticas de mayo de 2024. Año y mes.
+export const EXPERIENCE_START = '2024-05'
+
+// Años completos desde EXPERIENCE_START hasta hoy. Se calcula al compilar, como el año del pie:
+// si pasa un tiempo sin publicar, la web se queda corta («más de 2» cuando ya son 3) hasta el
+// siguiente pnpm build, pero nunca dice de más.
+export function yearsOfExperience(today = new Date()) {
+  const [year, month] = EXPERIENCE_START.split('-').map(Number)
+  const months = (today.getFullYear() - year) * 12 + (today.getMonth() + 1 - month)
+  return Math.floor(months / 12)
+}
+
 // Cada texto va en los dos idiomas: { es, en }. La descripción se parte en párrafos por líneas.
 export const EXPERIENCE = [
   {
