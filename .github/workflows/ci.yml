@@ -33,9 +33,12 @@ jobs:
         with:
           node-version: 24
 
+      # 11.28.10 es la que trae la acción, así que no tiene que cambiar de versión. Con 11.13.0
+      # (la del servidor) fallaba: está marcada como rota y los pnpm nuevos no la instalan
+      # (ERR_PNPM_BROKEN_PNPM_RELEASE, «self-installer exits with code 1»).
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          version: 11.13.0
+          version: 11.28.10
           cache: true
 
       - run: pnpm install --frozen-lockfile
