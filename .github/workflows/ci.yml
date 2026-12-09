@@ -1,0 +1,47 @@
+# Revisa cada cambio que llega a GitHub: lint (también los .astro) y build. La web se sigue
+# publicando a mano en el servidor con `pnpm build`; esto avisa antes si algo está roto.
+#
+# Las acciones van fijadas por commit, no por etiqueta (una etiqueta se puede mover a otro
+# código); el comentario dice qué versión es. Para actualizarlas, cambiar el commit y la versión.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Un push nuevo cancela la comprobación del anterior en la misma rama
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint y build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # La misma rama mayor de Node que el servidor (eslint-plugin-astro pide 24.16 o más)
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.13.0
+          cache: true
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm lint
+
+      # Sin PUBLIC_FORM_URL el formulario sale sin action, pero el build es el mismo. Aquí no
+      # está el script de nonces de nginx, así que scripts/build.mjs se lo salta.
+      - run: pnpm build
