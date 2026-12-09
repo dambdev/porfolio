@@ -356,13 +356,17 @@ body {
   padding: 0.6rem 1.15rem;
   font-weight: 600;
   color: var(--on-accent);
-  box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--accent) 70%, transparent);
   translate: 0 calc(-100% - 1rem);
-  transition: translate 0.3s var(--ease-out-expo);
+  transition:
+    translate 0.3s var(--ease-out-expo),
+    box-shadow 0.3s var(--ease-out-expo);
 }
 
+/* La sombra, solo con el enlace a la vista: escondido arriba, su resplandor (unos 30 px hacia
+   abajo) asomaba en la esquina como un botón fantasma */
 .skip-link:focus {
   translate: 0 0;
+  box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--accent) 70%, transparent);
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
