@@ -2,7 +2,9 @@
 // El contenedor #toaster está en Contact.astro y es una región aria-live, así que los
 // lectores de pantalla anuncian cada mensaje.
 
-const DURATION = 4500
+// Los errores duran más: suelen traer algo que hacer (un email que copiar, un enlace). Los de
+// carga no se van solos. Con el ratón encima o el foco dentro, ninguno se va.
+const DURATIONS = { success: 4500, error: 10000 }
 const EXIT_MS = 350
 
 const ICONS = {
@@ -50,6 +52,9 @@ function createToast() {
   requestAnimationFrame(() => item.classList.add('is-shown'))
 
   let timer = 0
+  let duration = 0
+  let hovered = false
+  let focused = false
 
   const dismiss = () => {
     clearTimeout(timer)
@@ -58,16 +63,47 @@ function createToast() {
     setTimeout(() => item.remove(), EXIT_MS)
   }
 
-  // El texto va con textContent: los mensajes de error pueden traer contenido del servidor
-  const update = (type, text) => {
+  // Al salir el ratón o el foco, vuelve a contar desde el principio
+  const schedule = () => {
+    clearTimeout(timer)
+    if (duration && !hovered && !focused) timer = setTimeout(dismiss, duration)
+  }
+
+  // content: el texto, o { text, action: { label, href } } para poner un enlace debajo.
+  // Todo va con textContent: los mensajes pueden traer contenido del servidor o del formulario
+  const update = (type, content) => {
+    const { text = '', action } = content && typeof content === 'object' ? content : { text: content }
     item.dataset.type = type
     icon.innerHTML = ICONS[type]
-    message.textContent = text
-    clearTimeout(timer)
-    if (type !== 'loading') timer = setTimeout(dismiss, DURATION)
+    message.textContent = text ?? ''
+    if (action?.href) {
+      const link = document.createElement('a')
+      link.className = 'toast-action'
+      link.href = action.href
+      link.textContent = action.label ?? ''
+      message.append(link)
+    }
+    duration = DURATIONS[type] ?? 0
+    schedule()
   }
 
   close.addEventListener('click', dismiss)
+  item.addEventListener('pointerenter', () => {
+    hovered = true
+    schedule()
+  })
+  item.addEventListener('pointerleave', () => {
+    hovered = false
+    schedule()
+  })
+  item.addEventListener('focusin', () => {
+    focused = true
+    schedule()
+  })
+  item.addEventListener('focusout', event => {
+    focused = item.contains(event.relatedTarget)
+    schedule()
+  })
 
   return { update, dismiss }
 }

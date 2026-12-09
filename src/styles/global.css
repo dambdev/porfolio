@@ -1070,6 +1070,28 @@ body {
   min-width: 0;
 }
 
+/* Enlace debajo del texto (p. ej. «Enviarlo por email» cuando falla el formulario) */
+.toast-action {
+  display: block;
+  width: fit-content;
+  margin-top: 0.4rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.toast-action:hover {
+  text-decoration-thickness: 2px;
+}
+
+.toast-action:focus-visible {
+  border-radius: 0.25rem;
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 .toast-close {
   display: grid;
   flex: none;

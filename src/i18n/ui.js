@@ -121,7 +121,15 @@ export const UI = {
       toasts: 'Avisos',
       loading: 'Enviando tu mensaje...',
       success: '¡Mensaje enviado con éxito!',
-      error: 'Error al enviar el formulario:'
+      // Avisos de error (src/scripts/contact-form.js): qué ha pasado, que lo escrito no se ha
+      // perdido y otra forma de mandarlo. Antes salía «Status: 422» o «Failed to fetch».
+      error:
+        'No se ha podido enviar tu mensaje, pero sigue en el formulario. Inténtalo de nuevo o escríbeme a dambdev@icloud.com.',
+      offline:
+        'Sin conexión: tu mensaje no se ha enviado, pero sigue en el formulario. Vuelve a enviarlo cuando tengas internet.',
+      // Enlace del aviso de error: abre el correo de quien escribe con el mensaje ya puesto
+      byEmail: 'Enviarlo por email',
+      emailSubject: 'Mensaje desde damb.dev'
     },
     footer: {
       made: 'Hecho con Astro',
@@ -245,7 +253,12 @@ export const UI = {
       toasts: 'Notifications',
       loading: 'Sending your message...',
       success: 'Message sent successfully!',
-      error: "Couldn't send the message:"
+      error:
+        "Your message couldn't be sent, but it's still in the form. Try again or write to me at dambdev@icloud.com.",
+      offline:
+        "You're offline: your message wasn't sent, but it's still in the form. Send it again once you're back online.",
+      byEmail: 'Send it by email',
+      emailSubject: 'Message from damb.dev'
     },
     footer: {
       made: 'Built with Astro',

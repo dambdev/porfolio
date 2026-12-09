@@ -46,8 +46,27 @@ export function initContactForm() {
       {
         loading: form.dataset.msgLoading,
         success: form.dataset.msgSuccess,
-        error: error => `${form.dataset.msgError} ${error.message}`
+        // Sin el código de estado ni el «Failed to fetch» del navegador (va a la consola): qué
+        // ha pasado, que lo escrito sigue ahí (solo se vacía al enviarse) y un enlace para
+        // mandarlo por email, que también funciona sin conexión (el correo lo deja en cola)
+        error: error => {
+          console.error('Formulario de contacto:', error)
+          return {
+            text: navigator.onLine === false ? form.dataset.msgOffline : form.dataset.msgError,
+            action: { label: form.dataset.msgByEmail, href: mailtoFrom(form, formData) }
+          }
+        }
       }
     )
   })
+}
+
+// mailto: con el mensaje escrito y firmado con el nombre. encodeURIComponent y no
+// URLSearchParams: este pone los espacios como «+» y muchos programas de correo los dejan así.
+function mailtoFrom(form, formData) {
+  const message = String(formData.get('message') ?? '').trim()
+  const name = String(formData.get('name') ?? '').trim()
+  const body = name ? `${message}\n\n${name}` : message
+  const subject = form.dataset.emailSubject ?? ''
+  return `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 }

@@ -11,8 +11,10 @@ import { t } from '../i18n/ui.js'
 
 const { contact } = t(Astro.currentLocale)
 
+const EMAIL = 'dambdev@icloud.com'
+
 const CHANNELS = [
-  { label: 'Email', value: 'dambdev@icloud.com', href: 'mailto:dambdev@icloud.com', icon: MailIcon },
+  { label: 'Email', value: EMAIL, href: `mailto:${EMAIL}`, icon: MailIcon },
   { label: contact.phone, value: '680\u00a0367\u00a0798', href: 'tel:680367798', icon: PhoneIcon },
   {
     label: 'LinkedIn',
@@ -44,6 +46,10 @@ const CHANNELS = [
     data-msg-loading={contact.loading}
     data-msg-success={contact.success}
     data-msg-error={contact.error}
+    data-msg-offline={contact.offline}
+    data-msg-by-email={contact.byEmail}
+    data-email={EMAIL}
+    data-email-subject={contact.emailSubject}
     data-reveal
     data-spotlight
     class='glass flex flex-col gap-4 rounded-3xl p-6 shadow-2xl shadow-black/10 backdrop-blur-xl sm:p-8'
