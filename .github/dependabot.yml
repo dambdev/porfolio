@@ -1,0 +1,34 @@
+# Dependabot abre pull requests para actualizar dependencias. Cada uno pasa el CI (lint y
+# build) antes de fusionarlo, y nada se publica solo: la web se sigue publicando a mano con
+# pnpm build en el servidor.
+#
+# cooldown: una versión recién publicada no se propone hasta pasados unos días. Da tiempo a
+# que se descubra un paquete comprometido o una versión rota (como pnpm 11.13.0). No retrasa
+# las actualizaciones de seguridad, que llegan en cuanto hay parche.
+version: 2
+updates:
+  # Acciones del CI (.github/workflows/ci.yml). Van fijadas por commit: Dependabot cambia el
+  # commit y el comentario con la versión. Todas juntas, una vez al mes.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      acciones:
+        patterns: ['*']
+
+  # Dependencias de npm (pnpm-lock.yaml). Los parches y las versiones menores, juntos en un
+  # solo pull request a la semana; cada versión mayor, en el suyo, porque puede romper algo.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      menores:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
