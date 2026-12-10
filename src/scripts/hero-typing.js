@@ -19,6 +19,13 @@ export function initHeroTyping() {
     return
   }
 
+  // En el primer fotograma, antes de pintarlo: medir ya obligaba a maquetar la página entera
+  // mientras se ejecutaban los scripts (active-nav.js). Lo de escribir no cambia: el código se
+  // vacía antes de que se vea y empieza a escribirse 800 ms después.
+  requestAnimationFrame(() => start(code, finish))
+}
+
+function start(code, finish) {
   // Reserva el alto final para que la tarjeta no crezca mientras se escribe
   code.style.minHeight = `${code.offsetHeight}px`
 

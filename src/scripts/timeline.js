@@ -44,5 +44,6 @@ export function initScrollEffects() {
 
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onScroll)
-  update()
+  // En el primer fotograma y no ya: medir aquí obligaba a maquetar antes de pintar (active-nav.js)
+  onScroll()
 }

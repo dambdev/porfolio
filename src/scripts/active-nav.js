@@ -83,5 +83,9 @@ export function initActiveNav() {
   // Las fuentes web cambian el ancho de los enlaces: recoloca la píldora al cargarlas
   document.fonts?.ready.then(schedule)
 
-  highlightActiveSection()
+  // También la primera vez, en el primer fotograma: leer aquí las posiciones (offsetTop,
+  // scrollHeight) obligaba a maquetar la página entera mientras se ejecutaban los scripts, antes
+  // de pintar nada (unos 300 ms en un móvil lento, medido el 10/12/2026). En el fotograma, el
+  // navegador maqueta una vez y aprovecha esa maquetación.
+  schedule()
 }

@@ -35,7 +35,9 @@ const { id, label, multiline = false, class: className, ...props } = Astro.props
   }
 
   document.querySelectorAll<HTMLTextAreaElement>('textarea[data-auto-resize="true"]').forEach(textarea => {
-    autoResize(textarea)
+    // Al cargar, solo si trae texto (el navegador lo restaura al volver atrás): vacía, medirla
+    // obligaba a maquetar la página entera antes de pintar nada, para no cambiar nada
+    if (textarea.value) autoResize(textarea)
     textarea.addEventListener('input', () => autoResize(textarea))
     // El evento reset llega antes de vaciar el campo: se recalcula en el siguiente frame
     textarea.form?.addEventListener('reset', () => requestAnimationFrame(() => autoResize(textarea)))
