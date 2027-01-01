@@ -6,7 +6,7 @@ allowBuilds:
 
 # Suelos por rama mayor: no frenan futuras subidas compatibles, solo impiden
 # bajar de la versión parcheada si cambia el árbol de dependencias.
-# Revisado con pnpm audit el 19/11/2026 y el 10/12/2026. Todo es de compilación
+# Revisado con pnpm audit el 19/11/2026, el 10/12/2026 y el 01/01/2027. Todo es de compilación
 # o de lint: la web se publica como HTML estático (dist/).
 overrides:
   # astro>unstorage>anymatch: ReDoS e inyección de métodos en clases POSIX.
@@ -15,11 +15,19 @@ overrides:
   'source-map-js': '>=1.2.2'
   # vite>esbuild: lectura de ficheros desde el servidor de desarrollo en Windows.
   'esbuild': '>=0.28.1'
+  # astro>svgo (4.1.0, la última, pide css-select 6 y css-what 7, sin parche): bloqueos con
+  # documentos o selectores muy anidados. Aquí svgo no se usa (no hay optimizador de SVG en
+  # astro.config.mjs). Quitar los dos primeros cuando svgo pida ya css-select 7 y css-what 8.
+  'css-select@6': '^7.0.0'
+  'css-what@7': '^8.1.0'
+  'domutils@4': '^4.1.2'
   # Solo lint (eslint y typescript-eslint).
   '@humanfs/node': '>=0.16.8'
-  'minimatch@9': '>=11.0.1 <12'
+  'minimatch@9': '>=11.0.25 <12'
   # eslint>@eslint/config-array y typescript-eslint piden ya minimatch ^11 (el
-  # suelo de @9 no les llega): caché de patrones saltable con claves «__proto__».
-  'minimatch@11': '^11.0.10'
+  # suelo de @9 no les llega): caché de patrones que se puede saltar o llenar y patrones que
+  # tardan demasiado en compilarse.
+  'minimatch@11': '^11.0.25'
+  '@isaacs/nonrecursive-glob-match': '^1.1.13'
   # eslint>cross-spawn: inyección de órdenes y argumentos (solo en Windows).
   'cross-spawn@7': '^7.1.1'
